@@ -50,6 +50,7 @@ function loadSavedState(): AppState {
       photoDataUrl: null,
       points: [],
       confidence: null,
+      aiNote: null,
       countMethod: 'hand',
     };
   } catch {
@@ -86,7 +87,12 @@ export function App() {
   }, []);
 
   const applyPhotoResult = useCallback(
-    (dataUrl: string, points: SeedPoint[], confidence: number) => {
+    (
+      dataUrl: string,
+      points: SeedPoint[],
+      confidence: number,
+      aiNote?: string
+    ) => {
       const stats = countPoints(points);
       setState((prev) => ({
         ...prev,
@@ -94,6 +100,7 @@ export function App() {
         photoDataUrl: dataUrl,
         points,
         confidence,
+        aiNote: aiNote ?? null,
         sprouted: stats.total > 0 ? stats.sprouted : prev.sprouted,
         total: stats.total > 0 ? stats.total : prev.total,
         isSample: false,
@@ -120,12 +127,13 @@ export function App() {
           result: res,
           error: res.isSeedPhoto
             ? undefined
-            : 'Photo did not look like seeds on a cloth. Take another clear top-down photo.',
+            : res.note ||
+              'Photo did not look like seeds on a cloth. Take another clear top-down photo.',
         };
         await updateQueueItem(done);
         await refreshQueue();
         if (res.isSeedPhoto && res.points.length > 0) {
-          applyPhotoResult(item.dataUrl, res.points, res.confidence);
+          applyPhotoResult(item.dataUrl, res.points, res.confidence, res.note);
         }
         return done;
       } catch (err) {
@@ -234,7 +242,8 @@ export function App() {
     }
     if (done.result && !done.result.isSeedPhoto) {
       throw new Error(
-        'This does not look like a seed test photo. Take a clear photo of seeds on a cloth or enter by hand.'
+        done.result.note ||
+          'This does not look like a seed test photo. Take a clear photo of seeds on a cloth or enter by hand.'
       );
     }
   };
@@ -245,7 +254,12 @@ export function App() {
 
   const handleLoadQueueItem = (item: PhotoQueueItem) => {
     if (!item.result) return;
-    applyPhotoResult(item.dataUrl, item.result.points, item.result.confidence);
+    applyPhotoResult(
+      item.dataUrl,
+      item.result.points,
+      item.result.confidence,
+      item.result.note
+    );
   };
 
   const handleDeleteQueueItem = async (id: string) => {
@@ -314,6 +328,7 @@ export function App() {
       photoDataUrl: null,
       points: [],
       confidence: null,
+      aiNote: null,
       isSample: false,
     }));
     setScreen('card');
@@ -435,6 +450,7 @@ export function App() {
             photoDataUrl={state.photoDataUrl}
             points={state.points}
             confidence={state.confidence}
+            aiNote={state.aiNote}
             online={online}
             queue={queue}
             onChangeMethod={(countMethod) =>

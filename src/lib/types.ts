@@ -24,6 +24,7 @@ export interface AppState {
   photoDataUrl: string | null;
   points: SeedPoint[];
   confidence: number | null;
+  aiNote: string | null;
   isSample: boolean;
 }
 
@@ -68,6 +69,7 @@ export function createInitialState(): AppState {
     photoDataUrl: null,
     points: [],
     confidence: null,
+    aiNote: null,
     isSample: false,
   };
 }
@@ -90,6 +92,7 @@ export function createSampleState(): AppState {
     photoDataUrl: null,
     points: [],
     confidence: null,
+    aiNote: null,
     isSample: true,
   };
 }

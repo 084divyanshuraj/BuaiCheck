@@ -18,6 +18,7 @@ interface CountScreenProps {
   photoDataUrl: string | null;
   points: SeedPoint[];
   confidence: number | null;
+  aiNote: string | null;
   online: boolean;
   queue: PhotoQueueItem[];
   onChangeMethod: (method: 'hand' | 'photo') => void;
@@ -38,6 +39,7 @@ export function CountScreen({
   photoDataUrl,
   points,
   confidence,
+  aiNote,
   online,
   queue,
   onChangeMethod,
@@ -386,6 +388,7 @@ export function CountScreen({
                 photoDataUrl={photoDataUrl}
                 points={points}
                 confidence={confidence}
+                aiNote={aiNote}
                 onChangePoints={onChangePoints}
               />
             )}

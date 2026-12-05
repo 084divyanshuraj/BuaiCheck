@@ -9,6 +9,7 @@ interface SeedMarkerBoardProps {
   photoDataUrl: string;
   points: SeedPoint[];
   confidence: number | null;
+  aiNote: string | null;
   onChangePoints: (points: SeedPoint[]) => void;
 }
 
@@ -16,6 +17,7 @@ export function SeedMarkerBoard({
   photoDataUrl,
   points,
   confidence,
+  aiNote,
   onChangePoints,
 }: SeedMarkerBoardProps) {
   const [mode, setMode] = useState<EditMode>('flip');
@@ -191,6 +193,7 @@ export function SeedMarkerBoard({
         AI count is an estimate
         {confidence !== null ? ` (confidence ${Math.round(confidence * 100)}%)` : ''}.
         Tap markers to fix any mistake.
+        {aiNote ? ` ${aiNote}` : ''}
       </p>
     </div>
   );

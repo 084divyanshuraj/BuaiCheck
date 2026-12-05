@@ -7,6 +7,7 @@ export interface PhotoCountResponse {
   isSeedPhoto: boolean;
   points: SeedPoint[];
   confidence: number;
+  note?: string;
 }
 
 export interface PhotoQueueItem {

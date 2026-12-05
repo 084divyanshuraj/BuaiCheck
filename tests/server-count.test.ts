@@ -36,10 +36,11 @@ describe('server/count guards and validation', () => {
     expect(() => decodeAndValidateJpeg(big.toString('base64'))).toThrow(/2 MB/);
   });
 
-  it('validates and clamps AI output points and confidence', () => {
+  it('validates and clamps AI output points, confidence, and note', () => {
     const out = validateCountOutput({
       isSeedPhoto: true,
       confidence: 1.5,
+      note: '  Clear   cloth photo.  ',
       points: [
         { x: 0.25, y: 0.5, sprouted: true },
         { x: -0.2, y: 1.4, sprouted: false },
@@ -48,6 +49,7 @@ describe('server/count guards and validation', () => {
     });
     expect(out.isSeedPhoto).toBe(true);
     expect(out.confidence).toBe(1);
+    expect(out.note).toBe('Clear cloth photo.');
     expect(out.points).toEqual([
       { x: 0.25, y: 0.5, sprouted: true },
       { x: 0, y: 1, sprouted: false },
@@ -56,9 +58,15 @@ describe('server/count guards and validation', () => {
     const nonSeed = validateCountOutput({
       isSeedPhoto: false,
       confidence: 0.9,
+      note: 'Not a seed photo.',
       points: [{ x: 0.5, y: 0.5, sprouted: true }],
     });
-    expect(nonSeed).toEqual({ isSeedPhoto: false, points: [], confidence: 0.9 });
+    expect(nonSeed).toEqual({
+      isSeedPhoto: false,
+      points: [],
+      confidence: 0.9,
+      note: 'Not a seed photo.',
+    });
   });
 
   it('enforces per-IP rate limit', () => {

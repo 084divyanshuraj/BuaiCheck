@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, MediaResolution, Type } from '@google/genai';
 import type { Request, Response } from 'express';
 
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -17,6 +17,7 @@ export interface CountResult {
   isSeedPhoto: boolean;
   points: SeedPoint[];
   confidence: number;
+  note?: string;
 }
 
 const COUNT_SCHEMA = {
@@ -26,6 +27,11 @@ const COUNT_SCHEMA = {
       type: Type.BOOLEAN,
       description:
         'True only if the photo shows seeds (rice, wheat, maize, etc.) laid out for germination counting.',
+    },
+    note: {
+      type: Type.STRING,
+      description:
+        'One short plain-English sentence about photo clarity, clustering, or why it is not a seed photo.',
     },
     points: {
       type: Type.ARRAY,
@@ -48,15 +54,16 @@ const COUNT_SCHEMA = {
       description: 'Confidence score from 0 to 1.',
     },
   },
-  required: ['isSeedPhoto', 'points', 'confidence'],
+  required: ['isSeedPhoto', 'note', 'points', 'confidence'],
 };
 
 const COUNT_PROMPT = [
   'You are helping a farmer count sprouted seeds from a wet-cloth germination test.',
   'First decide if this image shows seeds on a cloth, paper, tray, or hand.',
-  'If not, set isSeedPhoto to false and points to [].',
+  'If not, set isSeedPhoto to false, points to [], and write a short plain-English note explaining why.',
   'If yes, scan carefully across the whole image so every visible seed (even touching ones) is marked once at the center of its seed body (x 0..1 left-to-right, y 0..1 top-to-bottom).',
   'Inspect both ends of every seed closely for any emerging white, cream, or pale-green root tip or shoot (even small 2mm sprouts against light cloth): set sprouted to true if any sprout or root is emerging, and false only if the seed coat is intact with no emerging sprout.',
+  'Also write a short 1-sentence plain-English photo quality note for the farmer.',
   'Return JSON only matching the schema.',
 ].join(' ');
 
@@ -111,8 +118,15 @@ export function validateCountOutput(raw: unknown): CountResult {
     : 0.5;
   const confidence = Math.min(1, Math.max(0, Math.round(rawConf * 100) / 100));
 
+  const cleanNote =
+    typeof obj.note === 'string' && obj.note.trim().length > 0
+      ? obj.note.replace(/\s+/g, ' ').trim().slice(0, 240)
+      : undefined;
+
   if (!obj.isSeedPhoto) {
-    return { isSeedPhoto: false, points: [], confidence };
+    return cleanNote
+      ? { isSeedPhoto: false, points: [], confidence, note: cleanNote }
+      : { isSeedPhoto: false, points: [], confidence };
   }
 
   if (!Array.isArray(obj.points)) {
@@ -139,7 +153,9 @@ export function validateCountOutput(raw: unknown): CountResult {
     }
   }
 
-  return { isSeedPhoto: true, points, confidence };
+  return cleanNote
+    ? { isSeedPhoto: true, points, confidence, note: cleanNote }
+    : { isSeedPhoto: true, points, confidence };
 }
 
 export class HttpError extends Error {
@@ -213,6 +229,7 @@ async function callGeminiAnalyzer(jpegBase64: string): Promise<CountResult> {
         responseMimeType: 'application/json',
         responseSchema: COUNT_SCHEMA,
         temperature: 0.1,
+        mediaResolution: MediaResolution.MEDIA_RESOLUTION_HIGH,
         abortSignal: controller.signal,
       },
     });

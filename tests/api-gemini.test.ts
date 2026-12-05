@@ -99,6 +99,7 @@ describe('API endpoints with mocked @google/genai', () => {
       text: JSON.stringify({
         isSeedPhoto: true,
         confidence: 0.88,
+        note: 'Clear top-down photo.',
         points: [
           { x: 0.15, y: 0.25, sprouted: true },
           { x: 0.65, y: 0.55, sprouted: false },
@@ -117,10 +118,12 @@ describe('API endpoints with mocked @google/genai', () => {
       const body = (await res.json()) as {
         isSeedPhoto: boolean;
         confidence: number;
+        note?: string;
         points: { x: number; y: number; sprouted: boolean }[];
       };
       expect(body.isSeedPhoto).toBe(true);
       expect(body.confidence).toBe(0.88);
+      expect(body.note).toBe('Clear top-down photo.');
       expect(body.points).toEqual([
         { x: 0.15, y: 0.25, sprouted: true },
         { x: 0.65, y: 0.55, sprouted: false },
@@ -130,11 +133,16 @@ describe('API endpoints with mocked @google/genai', () => {
       expect(generateContentMock).toHaveBeenCalledTimes(1);
       const callArg = generateContentMock.mock.calls[0][0] as {
         model: string;
-        config: { responseMimeType: string; responseSchema: unknown };
+        config: {
+          responseMimeType: string;
+          responseSchema: unknown;
+          mediaResolution: string;
+        };
       };
       expect(callArg.model).toBe('gemini-3.5-flash-lite');
       expect(callArg.config.responseMimeType).toBe('application/json');
       expect(callArg.config.responseSchema).toBeTruthy();
+      expect(callArg.config.mediaResolution).toBe('MEDIA_RESOLUTION_HIGH');
     });
   });
 
