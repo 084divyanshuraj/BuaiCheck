@@ -1,12 +1,17 @@
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createCountHandler, type CountAnalyzer } from './count.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function createApp() {
+export interface AppOptions {
+  analyzer?: CountAnalyzer;
+}
+
+export function createApp(options: AppOptions = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -21,6 +26,21 @@ export function createApp() {
       model,
       aiConfigured: Boolean(process.env.GEMINI_API_KEY),
     });
+  });
+
+  app.post('/api/count', createCountHandler(options.analyzer));
+
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (
+      err &&
+      typeof err === 'object' &&
+      'type' in err &&
+      (err as { type?: string }).type === 'entity.too.large'
+    ) {
+      res.status(413).json({ error: 'Photo must be 2 MB or smaller.' });
+      return;
+    }
+    next(err);
   });
 
   // Serve built Vite static files when dist/ exists (production / Cloud Run)

@@ -1,5 +1,15 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { assess } from './lib/assess';
+import { countPoints } from './lib/image';
+import {
+  deleteQueueItem,
+  enqueuePhoto,
+  listQueueItems,
+  postPhotoCount,
+  resetStaleSendingItems,
+  updateQueueItem,
+  type PhotoQueueItem,
+} from './lib/queue';
 import {
   addDaysIso,
   createInitialState,
@@ -8,6 +18,7 @@ import {
   defaultPlannedKg,
   type AppState,
   type ScreenId,
+  type SeedPoint,
 } from './lib/types';
 import { IconOffline, IconWifi } from './components/Icons';
 import { FieldDetailsScreen } from './screens/FieldDetailsScreen';
@@ -26,20 +37,152 @@ const STEP_TABS: { id: Exclude<ScreenId, 'passport'>; label: string }[] = [
 export function App() {
   const [screen, setScreen] = useState<ScreenId>('field');
   const [state, setState] = useState<AppState>(() => createInitialState());
+  const [queue, setQueue] = useState<PhotoQueueItem[]>([]);
   const [online, setOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
+  const processingRef = useRef(false);
+
+  const refreshQueue = useCallback(async () => {
+    try {
+      const items = await listQueueItems();
+      setQueue(items);
+    } catch {
+      // IndexedDB unavailable in restricted environments
+    }
+  }, []);
+
+  const applyPhotoResult = useCallback(
+    (dataUrl: string, points: SeedPoint[], confidence: number) => {
+      const stats = countPoints(points);
+      setState((prev) => ({
+        ...prev,
+        countMethod: 'photo',
+        photoDataUrl: dataUrl,
+        points,
+        confidence,
+        sprouted: stats.total > 0 ? stats.sprouted : prev.sprouted,
+        total: stats.total > 0 ? stats.total : prev.total,
+        isSample: false,
+      }));
+    },
+    []
+  );
+
+  const processItem = useCallback(
+    async (item: PhotoQueueItem) => {
+      const sending: PhotoQueueItem = {
+        ...item,
+        status: 'Sending',
+        error: undefined,
+      };
+      await updateQueueItem(sending);
+      await refreshQueue();
+
+      try {
+        const res = await postPhotoCount(item.base64);
+        const done: PhotoQueueItem = {
+          ...sending,
+          status: 'Done',
+          result: res,
+          error: res.isSeedPhoto
+            ? undefined
+            : 'Photo did not look like seeds on a cloth. Take another clear top-down photo.',
+        };
+        await updateQueueItem(done);
+        await refreshQueue();
+        if (res.isSeedPhoto && res.points.length > 0) {
+          applyPhotoResult(item.dataUrl, res.points, res.confidence);
+        }
+        return done;
+      } catch (err) {
+        const failed: PhotoQueueItem = {
+          ...sending,
+          status: 'Failed',
+          error: (err as Error).message || 'Could not count seeds from photo.',
+        };
+        await updateQueueItem(failed);
+        await refreshQueue();
+        return failed;
+      }
+    },
+    [applyPhotoResult, refreshQueue]
+  );
+
+  const flushWaitingQueue = useCallback(async () => {
+    if (processingRef.current) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    processingRef.current = true;
+    try {
+      const items = await listQueueItems();
+      const waiting = items.filter((item) => item.status === 'Waiting');
+      for (const item of waiting) {
+        if (typeof navigator !== 'undefined' && !navigator.onLine) break;
+        await processItem(item);
+      }
+    } finally {
+      processingRef.current = false;
+    }
+  }, [processItem]);
 
   useEffect(() => {
-    const onOnline = () => setOnline(true);
+    let mounted = true;
+    resetStaleSendingItems()
+      .then((items) => {
+        if (mounted) setQueue(items);
+        if (typeof navigator === 'undefined' || navigator.onLine) {
+          void flushWaitingQueue();
+        }
+      })
+      .catch(() => {
+        // Ignore IndexedDB unavailability
+      });
+
+    const onOnline = () => {
+      setOnline(true);
+      void flushWaitingQueue();
+    };
     const onOffline = () => setOnline(false);
+
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     return () => {
+      mounted = false;
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };
-  }, []);
+  }, [flushWaitingQueue]);
+
+  const handleSubmitPhoto = async (dataUrl: string, base64: string) => {
+    const item = await enqueuePhoto(dataUrl, base64, { status: 'Waiting' });
+    await refreshQueue();
+    if (!online) {
+      return;
+    }
+    const done = await processItem(item);
+    if (done.status === 'Failed') {
+      throw new Error(done.error || 'Photo count failed. Saved in queue to retry.');
+    }
+    if (done.result && !done.result.isSeedPhoto) {
+      throw new Error(
+        'This does not look like a seed test photo. Take a clear photo of seeds on a cloth or enter by hand.'
+      );
+    }
+  };
+
+  const handleRetryQueueItem = async (item: PhotoQueueItem) => {
+    await processItem(item);
+  };
+
+  const handleLoadQueueItem = (item: PhotoQueueItem) => {
+    if (!item.result) return;
+    applyPhotoResult(item.dataUrl, item.result.points, item.result.confidence);
+  };
+
+  const handleDeleteQueueItem = async (id: string) => {
+    await deleteQueueItem(id);
+    await refreshQueue();
+  };
 
   const result = useMemo(() => {
     const safeTotal = state.total > 0 ? state.total : 100;
@@ -163,13 +306,31 @@ export function App() {
             sprouted={state.sprouted}
             total={state.total}
             countMethod={state.countMethod}
+            photoDataUrl={state.photoDataUrl}
+            points={state.points}
+            confidence={state.confidence}
             online={online}
+            queue={queue}
             onChangeMethod={(countMethod) =>
               setState((prev) => ({ ...prev, countMethod }))
             }
             onChangeCounts={(sprouted, total) =>
               setState((prev) => ({ ...prev, sprouted, total, isSample: false }))
             }
+            onChangePoints={(points) => {
+              const stats = countPoints(points);
+              setState((prev) => ({
+                ...prev,
+                points,
+                sprouted: stats.sprouted,
+                total: stats.total,
+                isSample: false,
+              }));
+            }}
+            onSubmitPhoto={handleSubmitPhoto}
+            onRetryQueueItem={handleRetryQueueItem}
+            onLoadQueueItem={handleLoadQueueItem}
+            onDeleteQueueItem={handleDeleteQueueItem}
             onBack={() => setScreen('test')}
             onNext={() => setScreen('card')}
           />

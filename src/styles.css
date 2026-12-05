@@ -562,3 +562,174 @@ textarea {
 .passport-disclaimer {
   margin-bottom: 0;
 }
+
+.upload-label {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.photo-tip {
+  margin-bottom: 10px;
+}
+
+.marker-board {
+  margin-top: 8px;
+}
+
+.marker-toolbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mode-btn {
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-btn-active {
+  background: var(--wheat);
+}
+
+.marker-hint {
+  margin-bottom: 8px;
+}
+
+.marker-stage {
+  position: relative;
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #17261C;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.marker-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.seed-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.seed-pin-yes {
+  background: var(--green);
+  color: #FFFFFF;
+}
+
+.seed-pin-no {
+  background: var(--danger);
+  color: #FFFFFF;
+}
+
+.queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.queue-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border: 2px solid var(--border-soft);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.queue-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.queue-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.queue-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.queue-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.queue-waiting {
+  background: var(--wheat);
+}
+
+.queue-sending {
+  background: var(--surface);
+}
+
+.queue-done {
+  background: var(--green);
+  color: #FFFFFF;
+}
+
+.queue-failed {
+  background: var(--danger);
+  color: #FFFFFF;
+}
+
+.queue-time {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.queue-note,
+.queue-error {
+  margin: 4px 0 8px;
+  font-size: 0.85rem;
+}
+
+.queue-error {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.queue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
