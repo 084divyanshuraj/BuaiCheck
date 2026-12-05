@@ -4,14 +4,65 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1F5C3A" />
-    <meta name="description" content="BuaiCheck: check if your seed and field are ready before sowing." />
+    <title>BuaiCheck — Pre-Sowing Seed Germination &amp; Field Readiness Check</title>
+    <meta
+      name="description"
+      content="BuaiCheck helps farmers check seed germination and field readiness before sowing. Works offline with tap cards, wet-cloth test guide, Sowing Card, offline Seed Passport QR, and AI photo seed counting."
+    />
+    <meta
+      name="keywords"
+      content="BuaiCheck, seed germination test, pre-sowing check, AgriTech Bihar, Sowing Card, Seed Passport QR, offline PWA, Gemini vision"
+    />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph / LinkedIn preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="BuaiCheck — Is Your Seed and Field Ready for Sowing?" />
+    <meta
+      property="og:description"
+      content="Offline-first pre-sowing check for farmers: wet-cloth germination count by hand or Gemini AI photo markers, Sowing Card seed-rate advice, SMS share, and offline Seed Passport QR."
+    />
+    <meta property="og:image" content="/icon-512.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="BuaiCheck — Pre-Sowing Seed &amp; Field Check" />
+    <meta
+      name="twitter:description"
+      content="Check seed germination and field readiness before sowing. Offline PWA with Gemini AI wet-cloth seed counting."
+    />
+    <meta name="twitter:image" content="/icon-512.png" />
+
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
-    <title>BuaiCheck - Seed &amp; Field Check</title>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "BuaiCheck",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "inLanguage": "en",
+        "description": "Offline-first pre-sowing seed germination and field readiness check for Rice, Wheat, and Maize with AI wet-cloth seed counting, Sowing Card seed-rate guidance, and offline Seed Passport QR."
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
-    <noscript>BuaiCheck requires JavaScript enabled to run the offline seed and field check.</noscript>
+    <noscript>
+      <main>
+        <h1>BuaiCheck — Pre-Sowing Seed &amp; Field Readiness Check</h1>
+        <p>
+          BuaiCheck helps farmers check seed germination and field readiness before sowing
+          Rice, Wheat, and Maize. It works offline after first load and uses server-side
+          Gemini AI vision to count sprouted seeds from a wet-cloth test photo with
+          editable markers, generates a Sowing Card with adjusted seed rate, and creates
+          an offline Seed Passport QR code.
+        </p>
+        <p>Enable JavaScript to use the interactive BuaiCheck app.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
