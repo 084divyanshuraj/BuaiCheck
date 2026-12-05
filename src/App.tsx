@@ -27,6 +27,30 @@ import { CountScreen } from './screens/CountScreen';
 import { SowingCardScreen } from './screens/SowingCardScreen';
 import { PassportScreen } from './screens/PassportScreen';
 
+const STORAGE_KEY = 'buaicheck:state:v1';
+
+function loadSavedState(): AppState {
+  const fallback = createInitialState();
+  if (typeof window === 'undefined' || !window.localStorage) return fallback;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    if (!parsed || typeof parsed !== 'object') return fallback;
+    return {
+      ...fallback,
+      ...parsed,
+      // Never persist large photo data URLs or transient marker arrays in localStorage
+      photoDataUrl: null,
+      points: [],
+      confidence: null,
+      countMethod: 'hand',
+    };
+  } catch {
+    return fallback;
+  }
+}
+
 const STEP_TABS: { id: Exclude<ScreenId, 'passport'>; label: string }[] = [
   { id: 'field', label: '1. Field' },
   { id: 'test', label: '2. Test' },
@@ -36,7 +60,7 @@ const STEP_TABS: { id: Exclude<ScreenId, 'passport'>; label: string }[] = [
 
 export function App() {
   const [screen, setScreen] = useState<ScreenId>('field');
-  const [state, setState] = useState<AppState>(() => createInitialState());
+  const [state, setState] = useState<AppState>(() => loadSavedState());
   const [queue, setQueue] = useState<PhotoQueueItem[]>([]);
   const [online, setOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -152,6 +176,42 @@ export function App() {
       window.removeEventListener('offline', onOffline);
     };
   }, [flushWaitingQueue]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    try {
+      const toSave = {
+        crop: state.crop,
+        previousCrop: state.previousCrop,
+        rain: state.rain,
+        soil: state.soil,
+        testStartDate: state.testStartDate,
+        countDate: state.countDate,
+        brand: state.brand,
+        lotNumber: state.lotNumber,
+        sprouted: state.sprouted,
+        total: state.total,
+        plannedKg: state.plannedKg,
+        isSample: state.isSample,
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [
+    state.crop,
+    state.previousCrop,
+    state.rain,
+    state.soil,
+    state.testStartDate,
+    state.countDate,
+    state.brand,
+    state.lotNumber,
+    state.sprouted,
+    state.total,
+    state.plannedKg,
+    state.isSample,
+  ]);
 
   const handleSubmitPhoto = async (dataUrl: string, base64: string) => {
     const item = await enqueuePhoto(dataUrl, base64, { status: 'Waiting' });

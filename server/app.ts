@@ -16,6 +16,18 @@ export function createApp(options: AppOptions = {}) {
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    next();
+  });
+
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
   app.use(express.json({ limit: '3mb' }));
 
   app.get('/api/health', (_req, res) => {

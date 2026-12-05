@@ -79,7 +79,8 @@ export function FieldDetailsScreen({
       )}
 
       <p class="helper-text">
-        Tap one card in each box. Soil and rain are as you see them in your field.
+        Before sowing: tap one card in each box. Works offline; soil and rain
+        are as you see them in your field.
       </p>
 
       <TapCardGroup
