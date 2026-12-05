@@ -69,3 +69,12 @@ export function deleteLotCheck(id: string, storage?: Storage): SavedLotCheck[] {
   }
   return next;
 }
+
+export function pickBestLotCheck(items: SavedLotCheck[]): SavedLotCheck | null {
+  if (items.length < 2) return null;
+  const eligible = items.filter((item) => item.germinationPct >= 60);
+  const pool = eligible.length > 0 ? eligible : items;
+  return pool.reduce((best, cur) =>
+    cur.germinationPct > best.germinationPct ? cur : best
+  );
+}

@@ -196,22 +196,35 @@ export function SowingCardScreen({
         {result.adjustedKg === null ? (
           <div class="notice notice-danger kg-stop-note">
             <strong>No adjusted kg calculated:</strong> Germination is below 60%.
-            Do not sow this seed lot.
+            Do not sow this seed lot — prevents wasting {result.plannedKg} kg of weak seed across your field.
           </div>
         ) : (
-          <div class="kg-grid">
-            <div class="kg-box">
-              <span class="kg-label">Planned kg</span>
-              <strong class="kg-value">{result.plannedKg} kg</strong>
+          <div>
+            <div class="kg-grid">
+              <div class="kg-box">
+                <span class="kg-label">Planned kg</span>
+                <strong class="kg-value">{result.plannedKg} kg</strong>
+              </div>
+              <div class="kg-box kg-box-highlight">
+                <span class="kg-label">Adjusted kg</span>
+                <strong class="kg-value">{result.adjustedKg} kg</strong>
+              </div>
+              <div class="kg-box">
+                <span class="kg-label">Extra kg</span>
+                <strong class="kg-value">+{result.extraKg} kg</strong>
+              </div>
             </div>
-            <div class="kg-box kg-box-highlight">
-              <span class="kg-label">Adjusted kg</span>
-              <strong class="kg-value">{result.adjustedKg} kg</strong>
-            </div>
-            <div class="kg-box">
-              <span class="kg-label">Extra kg</span>
-              <strong class="kg-value">+{result.extraKg} kg</strong>
-            </div>
+            {result.extraKg !== null && result.extraKg > 0 && (
+              <p class="stand-impact">
+                Without adjusting, only{' '}
+                <strong>
+                  {Math.round(((result.plannedKg * result.germinationPct) / 100) * 10) / 10}{' '}
+                  kg
+                </strong>{' '}
+                of your {result.plannedKg} kg will sprout. Adding +{result.extraKg} kg
+                protects your full plant stand.
+              </p>
+            )}
           </div>
         )}
       </div>

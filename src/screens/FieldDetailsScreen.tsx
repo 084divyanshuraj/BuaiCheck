@@ -1,5 +1,5 @@
 import type { Crop, PreviousCrop, RainLevel, SoilState } from '../lib/assess';
-import type { SavedLotCheck } from '../lib/history';
+import { pickBestLotCheck, type SavedLotCheck } from '../lib/history';
 import { TapCardGroup, type TapOption } from '../components/TapCardGroup';
 import {
   IconDroplet,
@@ -151,43 +151,60 @@ export function FieldDetailsScreen({
         </button>
       </div>
 
-      {savedChecks.length > 0 && (
-        <div class="card saved-lots-card">
-          <h3 class="card-title">Saved seed checks ({savedChecks.length})</h3>
-          <ul class="saved-lots-list">
-            {savedChecks.map((item) => (
-              <li key={item.id} class="saved-lot-item">
-                <div class="saved-lot-main">
-                  <strong>
-                    {item.crop} — {item.germinationPct}% ({item.sprouted}/{item.total})
-                  </strong>
-                  <span class="saved-lot-meta">
-                    {item.status}
-                    {item.brand ? ` · ${item.brand}` : ''}
-                    {item.lotNumber ? ` (${item.lotNumber})` : ''}
-                  </span>
-                </div>
-                <div class="saved-lot-actions">
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-compact"
-                    onClick={() => onLoadSavedCheck(item)}
-                  >
-                    Open
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-compact"
-                    onClick={() => onDeleteSavedCheck(item.id)}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {savedChecks.length > 0 && (() => {
+        const bestLot = pickBestLotCheck(savedChecks);
+        return (
+          <div class="card saved-lots-card">
+            <h3 class="card-title">Saved seed checks ({savedChecks.length})</h3>
+            {bestLot && (
+              <div class="notice notice-green-soft">
+                <strong>Best lot to sow:</strong> {bestLot.crop} (
+                {bestLot.germinationPct}%
+                {bestLot.brand ? ` · ${bestLot.brand}` : ''})
+              </div>
+            )}
+            <ul class="saved-lots-list">
+              {savedChecks.map((item) => (
+                <li
+                  key={item.id}
+                  class={
+                    bestLot && bestLot.id === item.id
+                      ? 'saved-lot-item saved-lot-best'
+                      : 'saved-lot-item'
+                  }
+                >
+                  <div class="saved-lot-main">
+                    <strong>
+                      {item.crop} — {item.germinationPct}% ({item.sprouted}/{item.total})
+                    </strong>
+                    <span class="saved-lot-meta">
+                      {item.status}
+                      {item.brand ? ` · ${item.brand}` : ''}
+                      {item.lotNumber ? ` (${item.lotNumber})` : ''}
+                    </span>
+                  </div>
+                  <div class="saved-lot-actions">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-compact"
+                      onClick={() => onLoadSavedCheck(item)}
+                    >
+                      Open
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-compact"
+                      onClick={() => onDeleteSavedCheck(item.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
     </section>
   );
 }

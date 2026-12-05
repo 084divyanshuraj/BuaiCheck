@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { deleteLotCheck, listLotChecks, saveLotCheck } from '../src/lib/history';
+import { deleteLotCheck, listLotChecks, pickBestLotCheck, saveLotCheck } from '../src/lib/history';
 
 function createMemoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -57,5 +57,49 @@ describe('local saved lot checks history', () => {
     const afterDelete = deleteLotCheck(list[0].id, store);
     expect(afterDelete.length).toBe(7);
     expect(afterDelete[0].brand).toBe('Bag 9');
+  });
+
+  it('picks the best lot by highest germination >= 60%', () => {
+    const store = createMemoryStorage();
+    saveLotCheck(
+      {
+        crop: 'Wheat',
+        previousCrop: 'Rice',
+        rain: 'Normal',
+        soil: 'Moist',
+        brand: 'Weak Lot',
+        lotNumber: 'L1',
+        countDate: '2026-12-05',
+        sprouted: 52,
+        total: 100,
+        germinationPct: 52,
+        plannedKg: 40,
+        adjustedKg: null,
+        status: 'Do Not Sow This Seed',
+        tone: 'danger',
+      },
+      store
+    );
+    saveLotCheck(
+      {
+        crop: 'Wheat',
+        previousCrop: 'Rice',
+        rain: 'Normal',
+        soil: 'Moist',
+        brand: 'Strong Lot',
+        lotNumber: 'L2',
+        countDate: '2026-12-05',
+        sprouted: 88,
+        total: 100,
+        germinationPct: 88,
+        plannedKg: 40,
+        adjustedKg: 40,
+        status: 'Sow Normally',
+        tone: 'green',
+      },
+      store
+    );
+    const best = pickBestLotCheck(listLotChecks(store));
+    expect(best?.brand).toBe('Strong Lot');
   });
 });

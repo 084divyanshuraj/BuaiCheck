@@ -6,6 +6,7 @@ import {
   generateQrMatrix,
   PASSPORT_DISCLAIMER,
 } from '../lib/passport';
+import { renderPassportCardBlob } from '../lib/passport-card';
 import { IconBack, IconQr, IconShare } from '../components/Icons';
 
 interface PassportScreenProps {
@@ -49,6 +50,42 @@ export function PassportScreen({
       }
     } catch {
       setCopyNote('Could not copy Passport text.');
+    }
+  };
+
+  const handleSaveCardPng = async () => {
+    try {
+      const blob = await renderPassportCardBlob(payload, result.tone);
+      const filename = `buaicheck-passport-${result.crop.toLowerCase()}.png`;
+      const file = new File([blob], filename, { type: 'image/png' });
+
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.canShare &&
+        navigator.canShare({ files: [file] }) &&
+        navigator.share
+      ) {
+        await navigator.share({
+          title: `BuaiCheck Seed Passport (${payload.crop})`,
+          files: [file],
+        });
+        setCopyNote('Seed Passport card shared.');
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setCopyNote('Seed Passport card saved as PNG.');
+    } catch (err) {
+      if ((err as Error).name !== 'AbortError') {
+        setCopyNote('Could not export Passport card.');
+      }
     }
   };
 
@@ -137,14 +174,24 @@ export function PassportScreen({
           <strong>{PASSPORT_DISCLAIMER}</strong>
         </div>
 
-          <button
-            type="button"
-            class="btn btn-secondary copy-passport-btn"
-            onClick={handleCopyPassport}
-          >
-            <IconShare />
-            <span>Copy Passport details</span>
-          </button>
+          <div class="passport-export-row">
+            <button
+              type="button"
+              class="btn btn-wheat"
+              onClick={handleSaveCardPng}
+            >
+              <IconQr />
+              <span>Save / Share Card PNG</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onClick={handleCopyPassport}
+            >
+              <IconShare />
+              <span>Copy Passport text</span>
+            </button>
+          </div>
           {copyNote && (
             <p class="helper-text share-feedback" aria-live="polite">
               {copyNote}
