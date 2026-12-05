@@ -41,6 +41,7 @@ import { CountScreen } from './screens/CountScreen';
 import { SowingCardScreen } from './screens/SowingCardScreen';
 import { PassportScreen } from './screens/PassportScreen';
 import { BatchesScreen } from './screens/BatchesScreen';
+import { HomeScreen } from './screens/HomeScreen';
 
 const STORAGE_KEY = 'buaicheck:state:v1';
 
@@ -76,7 +77,7 @@ const STEP_TABS: { id: Exclude<ScreenId, 'passport'>; label: string }[] = [
 ];
 
 export function App() {
-  const [screen, setScreen] = useState<ScreenId>('field');
+  const [screen, setScreen] = useState<ScreenId>('home');
   const [state, setState] = useState<AppState>(() => loadSavedState());
   const [savedChecks, setSavedChecks] = useState<SavedLotCheck[]>(() =>
     listLotChecks()
@@ -423,13 +424,18 @@ export function App() {
   return (
     <div class="app-shell">
       <header class="topbar">
-        <div class="brand-lockup">
+        <button
+          type="button"
+          class="brand-lockup brand-home-btn"
+          aria-label="BuaiCheck Home"
+          onClick={() => setScreen('home')}
+        >
           <IconBrandEmblem />
-          <div>
+          <div class="brand-text-col">
             <h1 class="brand-title">BuaiCheck</h1>
             <p class="brand-sub">Pre-sowing seed &amp; field guide</p>
           </div>
-        </div>
+        </button>
         <div
           class={online ? 'net-badge net-online' : 'net-badge net-offline'}
           aria-live="polite"
@@ -458,6 +464,17 @@ export function App() {
       </nav>
 
       <main>
+        {screen === 'home' && (
+          <HomeScreen
+            batchCount={mergedBatches.length}
+            savedCount={savedChecks.length}
+            onStartTest={() => setScreen('field')}
+            onSeeResults={() => setScreen('batches')}
+            onOpenAiDemo={handleOpenAiDemo}
+            onLoadSample={handleLoadSample}
+          />
+        )}
+
         {screen === 'field' && (
           <FieldDetailsScreen
             crop={state.crop}

@@ -1,6 +1,7 @@
 import type { Crop, PreviousCrop, RainLevel, SoilState } from './assess';
 
 export type ScreenId =
+  | 'home'
   | 'field'
   | 'test'
   | 'count'

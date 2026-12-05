@@ -1197,3 +1197,61 @@ textarea {
   font-size: 0.86rem;
   font-weight: 700;
 }
+
+.brand-home-btn {
+  background: transparent;
+  border: 0;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 4px;
+}
+
+.brand-text-col {
+  text-align: left;
+}
+
+.hero-card {
+  border-width: 3px;
+}
+
+.hero-kicker {
+  margin: 0 0 4px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--soil);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hero-title {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.hero-body {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.hero-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.quick-links-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.home-saved-note {
+  margin: 10px 0 0;
+}
+
+.home-steps {
+  margin-bottom: 0;
+}
