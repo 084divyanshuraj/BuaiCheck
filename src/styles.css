@@ -192,11 +192,12 @@ textarea {
   justify-content: center;
   text-align: center;
   min-height: 54px;
-  padding: 10px 6px;
+  padding: 8px 4px;
   border: 2px solid var(--border-soft);
   border-radius: 4px;
   background: var(--surface);
   cursor: pointer;
+  overflow-wrap: break-word;
 }
 
 .tap-card:has(input:focus-visible) {
@@ -212,12 +213,12 @@ textarea {
 
 .tap-card-title {
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   line-height: 1.2;
 }
 
 .tap-card-hint {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   margin-top: 2px;
   opacity: 0.9;
 }
@@ -634,6 +635,12 @@ textarea {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+
+.seed-pin::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
 }
 
 .seed-pin-yes {

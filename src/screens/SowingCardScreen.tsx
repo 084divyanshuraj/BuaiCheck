@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { CROP_LABELS, type AssessResult } from '../lib/assess';
 import { buildShareText, buildSmsHref } from '../lib/passport';
 import {
@@ -36,8 +36,15 @@ export function SowingCardScreen({
   onOpenPassport,
 }: SowingCardScreenProps) {
   const [shareNote, setShareNote] = useState<string | null>(null);
+  const [kgText, setKgText] = useState(() => String(plannedKg));
+  const [kgError, setKgError] = useState<string | null>(null);
   const shareText = buildShareText(result);
   const smsHref = buildSmsHref(shareText);
+
+  useEffect(() => {
+    setKgText(String(plannedKg));
+    setKgError(null);
+  }, [plannedKg]);
 
   const handleShare = async () => {
     try {
@@ -95,17 +102,28 @@ export function SowingCardScreen({
             id="planned-kg-input"
             type="number"
             inputMode="decimal"
-            min={1}
+            min={0.5}
             step="0.5"
+            aria-invalid={kgError !== null}
             class="text-input input-large"
-            value={plannedKg}
+            value={kgText}
             onInput={(e) => {
-              const val = Number(e.currentTarget.value);
-              if (Number.isFinite(val) && val > 0) {
-                onChangePlannedKg(val);
+              const raw = e.currentTarget.value;
+              setKgText(raw);
+              const val = Number(raw);
+              if (raw.trim() === '' || !Number.isFinite(val) || val <= 0) {
+                setKgError('Enter planned seed kg greater than 0.');
+                return;
               }
+              setKgError(null);
+              onChangePlannedKg(val);
             }}
           />
+          {kgError && (
+            <p class="error-text" role="alert">
+              {kgError}
+            </p>
+          )}
         </div>
 
         {result.adjustedKg === null ? (

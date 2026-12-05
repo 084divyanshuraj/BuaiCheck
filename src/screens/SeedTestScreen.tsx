@@ -85,6 +85,11 @@ export function SeedTestScreen({
               value={countDate}
               onInput={(e) => onChangeCountDate(e.currentTarget.value)}
             />
+            {testStartDate && countDate && countDate < testStartDate && (
+              <p class="error-text" role="alert">
+                Count date is before the test start date. Check your dates.
+              </p>
+            )}
           </div>
           <div class="form-row">
             <label for="seed-brand" class="input-label">

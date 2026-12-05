@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { compressPhotoToJpeg, countPoints } from '../lib/image';
 import type { PhotoQueueItem } from '../lib/queue';
 import type { SeedPoint } from '../lib/types';
@@ -50,39 +50,59 @@ export function CountScreen({
   onBack,
   onNext,
 }: CountScreenProps) {
+  const [sproutedText, setSproutedText] = useState(() => String(sprouted));
+  const [totalText, setTotalText] = useState(() => String(total));
   const [handError, setHandError] = useState<string | null>(null);
-  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoStage, setPhotoStage] = useState<
+    'idle' | 'compressing' | 'counting'
+  >('idle');
   const [photoMessage, setPhotoMessage] = useState<{
     tone: 'wheat' | 'danger';
     text: string;
   } | null>(null);
 
-  const handleSproutedInput = (val: string) => {
-    const num = Number(val);
-    if (!Number.isFinite(num) || num < 0) {
-      setHandError('Enter 0 or more sprouted seeds.');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const handTabRef = useRef<HTMLButtonElement>(null);
+  const photoTabRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setSproutedText(String(sprouted));
+    setTotalText(String(total));
+  }, [sprouted, total]);
+
+  const validateAndApply = (nextSproutedStr: string, nextTotalStr: string) => {
+    const trimmedS = nextSproutedStr.trim();
+    const trimmedT = nextTotalStr.trim();
+    if (trimmedS === '' || trimmedT === '') {
+      setHandError('Enter both sprouted and total seeds.');
       return;
     }
-    const clean = Math.floor(num);
-    setHandError(
-      clean > total ? 'Sprouted seeds cannot be more than total seeds.' : null
-    );
-    onChangeCounts(clean, total);
+    const s = Number(trimmedS);
+    const t = Number(trimmedT);
+    if (!Number.isInteger(t) || t < 1 || t > 500) {
+      setHandError('Total seeds must be a whole number from 1 to 500.');
+      return;
+    }
+    if (!Number.isInteger(s) || s < 0) {
+      setHandError('Sprouted seeds must be 0 or more.');
+      return;
+    }
+    if (s > t) {
+      setHandError('Sprouted seeds cannot be more than total seeds.');
+      return;
+    }
+    setHandError(null);
+    onChangeCounts(s, t);
+  };
+
+  const handleSproutedInput = (val: string) => {
+    setSproutedText(val);
+    validateAndApply(val, totalText);
   };
 
   const handleTotalInput = (val: string) => {
-    const num = Number(val);
-    if (!Number.isFinite(num) || num <= 0) {
-      setHandError('Total seeds must be at least 1.');
-      return;
-    }
-    const clean = Math.floor(num);
-    setHandError(
-      sprouted > clean
-        ? 'Total seeds must be at least as high as sprouted seeds.'
-        : null
-    );
-    onChangeCounts(sprouted, clean);
+    setTotalText(val);
+    validateAndApply(sproutedText, val);
   };
 
   const handleFileChange = async (e: Event) => {
@@ -91,10 +111,13 @@ export function CountScreen({
     input.value = '';
     if (!file) return;
 
-    setPhotoBusy(true);
+    setPhotoStage('compressing');
     setPhotoMessage(null);
     try {
       const compressed = await compressPhotoToJpeg(file);
+      if (online) {
+        setPhotoStage('counting');
+      }
       await onSubmitPhoto(compressed.dataUrl, compressed.base64);
       if (!online) {
         setPhotoMessage({
@@ -108,11 +131,25 @@ export function CountScreen({
         text: (err as Error).message || 'Could not process photo.',
       });
     } finally {
-      setPhotoBusy(false);
+      setPhotoStage('idle');
     }
   };
 
-  const handValid = total > 0 && sprouted >= 0 && sprouted <= total;
+  const handleTabKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const next = countMethod === 'hand' ? 'photo' : 'hand';
+    onChangeMethod(next);
+    if (next === 'hand') {
+      handTabRef.current?.focus();
+    } else {
+      photoTabRef.current?.focus();
+    }
+  };
+
+  const photoBusy = photoStage !== 'idle';
+  const handValid =
+    handError === null && total > 0 && sprouted >= 0 && sprouted <= total;
   const photoValid = Boolean(photoDataUrl) && points.length > 0;
   const canProceed = countMethod === 'hand' ? handValid : photoValid;
   const handPct = handValid ? Math.round((sprouted / total) * 1000) / 10 : 0;
@@ -129,21 +166,29 @@ export function CountScreen({
 
       <div class="tab-row" role="tablist" aria-label="Counting method">
         <button
+          ref={handTabRef}
+          id="tab-hand"
           type="button"
           role="tab"
           aria-selected={countMethod === 'hand'}
+          aria-controls="panel-hand"
           class={countMethod === 'hand' ? 'tab-btn tab-btn-active' : 'tab-btn'}
           onClick={() => onChangeMethod('hand')}
+          onKeyDown={handleTabKeyDown}
         >
           <IconHand />
           <span>Enter by hand</span>
         </button>
         <button
+          ref={photoTabRef}
+          id="tab-photo"
           type="button"
           role="tab"
           aria-selected={countMethod === 'photo'}
+          aria-controls="panel-photo"
           class={countMethod === 'photo' ? 'tab-btn tab-btn-active' : 'tab-btn'}
           onClick={() => onChangeMethod('photo')}
+          onKeyDown={handleTabKeyDown}
         >
           <IconCamera />
           <span>Photo count</span>
@@ -151,7 +196,12 @@ export function CountScreen({
       </div>
 
       {countMethod === 'hand' ? (
-        <div class="card">
+        <div
+          id="panel-hand"
+          role="tabpanel"
+          aria-labelledby="tab-hand"
+          class="card"
+        >
           <div class="form-grid">
             <div class="form-row">
               <label for="sprouted-input" class="input-label">
@@ -163,8 +213,9 @@ export function CountScreen({
                 inputMode="numeric"
                 min={0}
                 max={total}
+                aria-invalid={handError !== null}
                 class="text-input input-large"
-                value={sprouted}
+                value={sproutedText}
                 onInput={(e) => handleSproutedInput(e.currentTarget.value)}
               />
             </div>
@@ -179,8 +230,9 @@ export function CountScreen({
                 inputMode="numeric"
                 min={1}
                 max={500}
+                aria-invalid={handError !== null}
                 class="text-input input-large"
-                value={total}
+                value={totalText}
                 onInput={(e) => handleTotalInput(e.currentTarget.value)}
               />
             </div>
@@ -200,23 +252,32 @@ export function CountScreen({
           )}
         </div>
       ) : (
-        <div>
+        <div id="panel-photo" role="tabpanel" aria-labelledby="tab-photo">
           <div class="card">
-            <label for="seed-photo-input" class="btn btn-wheat upload-label">
+            <button
+              type="button"
+              class="btn btn-wheat upload-label"
+              disabled={photoBusy}
+              onClick={() => fileInputRef.current?.click()}
+            >
               <IconCamera />
               <span>
-                {photoBusy
-                  ? 'Preparing photo...'
+                {photoStage === 'compressing'
+                  ? 'Compressing photo...'
+                  : photoStage === 'counting'
+                  ? 'Counting seeds with AI...'
                   : online
                   ? 'Take or choose seed photo'
                   : 'Save photo to offline queue'}
               </span>
-            </label>
+            </button>
             <input
+              ref={fileInputRef}
               id="seed-photo-input"
               type="file"
               accept="image/*"
               capture="environment"
+              aria-label="Choose seed test photo"
               class="sr-only"
               disabled={photoBusy}
               onChange={handleFileChange}
@@ -224,6 +285,14 @@ export function CountScreen({
             <p class="helper-text photo-tip">
               Spread seeds on a flat cloth in good light so every seed is visible.
             </p>
+
+            {photoBusy && (
+              <div class="notice notice-wheat" role="status" aria-live="polite">
+                {photoStage === 'compressing'
+                  ? 'Shrinking photo to JPEG under 2 MB...'
+                  : 'Sending photo to server for seed counting. Please wait...'}
+              </div>
+            )}
 
             {photoMessage && (
               <div
@@ -239,6 +308,13 @@ export function CountScreen({
               </div>
             )}
 
+            {!photoDataUrl && !photoBusy && queue.length === 0 && (
+              <p class="helper-text">
+                No photo checked yet. Take a clear photo above or switch to
+                Enter by hand.
+              </p>
+            )}
+
             {photoDataUrl && points.length > 0 && (
               <SeedMarkerBoard
                 photoDataUrl={photoDataUrl}
@@ -250,7 +326,8 @@ export function CountScreen({
 
             {photoDataUrl && points.length === 0 && !photoBusy && (
               <div class="notice notice-wheat" role="status">
-                No seeds marked yet. Try another clear photo or enter numbers by hand.
+                No seeds marked yet. Try another clear photo or enter numbers by
+                hand.
               </div>
             )}
           </div>
