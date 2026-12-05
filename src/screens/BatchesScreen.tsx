@@ -10,6 +10,7 @@ interface BatchesScreenProps {
   online: boolean;
   fromServer: boolean;
   onRefresh: () => void;
+  onUseBatchForField: (batch: TestedBatch) => void;
   onOpenBatchPassport: (batch: TestedBatch) => void;
   onStartOwnCheck: () => void;
 }
@@ -22,6 +23,7 @@ export function BatchesScreen({
   online,
   fromServer,
   onRefresh,
+  onUseBatchForField,
   onOpenBatchPassport,
   onStartOwnCheck,
 }: BatchesScreenProps) {
@@ -135,14 +137,23 @@ export function BatchesScreen({
                     {batch.status}
                     {batch.isSample ? ' (Sample)' : ''}
                   </span>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-compact"
-                    onClick={() => onOpenBatchPassport(batch)}
-                  >
-                    <IconQr size={16} />
-                    <span>Passport</span>
-                  </button>
+                  <div class="batch-actions">
+                    <button
+                      type="button"
+                      class="btn btn-wheat btn-compact"
+                      onClick={() => onUseBatchForField(batch)}
+                    >
+                      <span>Check my field</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-compact"
+                      onClick={() => onOpenBatchPassport(batch)}
+                    >
+                      <IconQr size={16} />
+                      <span>Passport</span>
+                    </button>
+                  </div>
                 </div>
               </li>
             );

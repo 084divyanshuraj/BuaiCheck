@@ -26,30 +26,42 @@ export function HomeScreen({
   return (
     <section aria-labelledby="home-heading">
       <div class="card hero-card">
-        <p class="hero-kicker">Before sowing · Rice, Wheat, Maize</p>
-        <h2 id="home-heading" class="hero-title">
-          Is your seed and field ready for sowing?
-        </h2>
-        <p class="hero-body">
-          Check your seed lot germination and field moisture before you sow—save
-          seed, avoid patchy crops, and share results with nearby farmers.
-        </p>
+        <div class="hero-band">
+          <span>PRE-SOWING FIELD GUIDE</span>
+          <span>RICE 80% · WHEAT 85% · MAIZE 90%</span>
+        </div>
 
-        <div class="hero-actions">
-          <button type="button" class="btn btn-primary" onClick={onStartTest}>
-            <IconSeed />
-            <span>Do a New Seed &amp; Field Test</span>
-          </button>
+        <div class="hero-content">
+          <h2 id="home-heading" class="hero-title">
+            Is your seed and field ready for sowing?
+          </h2>
+          <p class="hero-body">
+            Check seed germination and field moisture before you sow—avoid
+            wasting seed, money, and sowing time.
+          </p>
 
-          <button type="button" class="btn btn-wheat" onClick={onSeeResults}>
-            <IconCheck />
-            <span>See Tested Batch Results ({batchCount})</span>
-          </button>
+          <div class="hero-pills" aria-label="Core capabilities">
+            <span class="hero-pill">Offline PWA</span>
+            <span class="hero-pill">Gemini AI Count</span>
+            <span class="hero-pill">QR Passport</span>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" onClick={onStartTest}>
+              <IconSeed />
+              <span>Do a New Seed &amp; Field Test</span>
+            </button>
+
+            <button type="button" class="btn btn-wheat" onClick={onSeeResults}>
+              <IconCheck />
+              <span>See Tested Batch Results ({batchCount})</span>
+            </button>
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <h3 class="card-title">Quick demo shortcuts</h3>
+        <h3 class="card-title">Instant 1-click demos</h3>
         <div class="quick-links-grid">
           <button
             type="button"
@@ -78,7 +90,7 @@ export function HomeScreen({
       </div>
 
       <div class="card">
-        <h3 class="card-title">How BuaiCheck helps in 3 steps</h3>
+        <h3 class="card-title">How BuaiCheck works</h3>
         <ol class="step-cards home-steps">
           <li class="step-card">
             <span class="step-num" aria-hidden="true">
@@ -99,8 +111,8 @@ export function HomeScreen({
             <div>
               <strong class="step-card-title">Count with Gemini AI or by hand</strong>
               <p class="step-card-body">
-                Snap a seed photo—AI marks sprouted seeds, and you can zoom and
-                tap to adjust any marker. Works offline via queue.
+                Snap or upload a seed photo—AI marks sprouted seeds, and you can
+                2x zoom and tap to adjust any marker. Works offline via queue.
               </p>
             </div>
           </li>

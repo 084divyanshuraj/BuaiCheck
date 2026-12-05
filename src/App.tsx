@@ -421,6 +421,26 @@ export function App() {
     setScreen('passport');
   };
 
+  const handleUseBatchForField = (batch: TestedBatch) => {
+    setState((prev) => ({
+      ...prev,
+      crop: batch.crop,
+      brand: batch.brand,
+      lotNumber: batch.lotNumber,
+      countDate: batch.testDate,
+      sprouted: batch.sprouted,
+      total: batch.total,
+      plannedKg: defaultPlannedKg(batch.crop),
+      countMethod: 'hand',
+      photoDataUrl: null,
+      points: [],
+      confidence: null,
+      aiNote: null,
+      isSample: batch.isSample,
+    }));
+    setScreen('field');
+  };
+
   return (
     <div class="app-shell">
       <header class="topbar">
@@ -620,6 +640,7 @@ export function App() {
             online={online}
             fromServer={batchesFromServer}
             onRefresh={() => void refreshBatches()}
+            onUseBatchForField={handleUseBatchForField}
             onOpenBatchPassport={handleOpenBatchPassport}
             onStartOwnCheck={() => setScreen('field')}
           />
