@@ -1,11 +1,21 @@
+import { useMemo } from 'preact/hooks';
 import type { AssessResult } from '../lib/assess';
-import { IconBack } from '../components/Icons';
+import {
+  buildPassportPayload,
+  formatPassportQrText,
+  generateQrMatrix,
+  PASSPORT_DISCLAIMER,
+} from '../lib/passport';
+import { IconBack, IconQr } from '../components/Icons';
 
 interface PassportScreenProps {
   result: AssessResult;
   brand: string;
   lotNumber: string;
   countDate: string;
+  isSample: boolean;
+  onChangeBrand: (brand: string) => void;
+  onChangeLotNumber: (lot: string) => void;
   onBack: () => void;
 }
 
@@ -14,39 +24,137 @@ export function PassportScreen({
   brand,
   lotNumber,
   countDate,
+  isSample,
+  onChangeBrand,
+  onChangeLotNumber,
   onBack,
 }: PassportScreenProps) {
+  const payload = useMemo(
+    () => buildPassportPayload(result, brand, lotNumber, countDate),
+    [result, brand, lotNumber, countDate]
+  );
+
+  const qrMatrix = useMemo(
+    () => generateQrMatrix(formatPassportQrText(payload)),
+    [payload]
+  );
+
+  const quiet = 2;
+  const viewSize = qrMatrix.size + quiet * 2;
+
   return (
     <section aria-labelledby="passport-heading">
       <h2 id="passport-heading" class="section-title">
-        5. Seed Passport
+        Seed Passport
       </h2>
-      <div class="card">
-        <p>
-          <strong>Crop:</strong> {result.crop}
-        </p>
-        <p>
-          <strong>Brand:</strong> {brand || 'Farmer seed / unspecified'}
-        </p>
-        <p>
-          <strong>Lot number:</strong> {lotNumber || 'Not entered'}
-        </p>
-        <p>
-          <strong>Test date:</strong> {countDate}
-        </p>
-        <p>
-          <strong>Sprouted / Total:</strong> {result.sprouted} / {result.total} (
-          {result.germinationPct}%)
-        </p>
-        <p>
-          <strong>Status:</strong> {result.status}
-        </p>
-        <p class="notice notice-wheat">
-          Farmer&apos;s own test, not a lab certificate
-        </p>
+
+      {isSample && (
+        <div class="notice notice-wheat" role="status">
+          <strong>Sample data (demo):</strong> Generated completely offline.
+        </div>
+      )}
+
+      <div class="card passport-card">
+        <div class="passport-qr-header">
+          <IconQr />
+          <span>Offline QR Passport</span>
+        </div>
+
+        <div class="qr-frame">
+          <svg
+            viewBox={`0 0 ${viewSize} ${viewSize}`}
+            width="220"
+            height="220"
+            role="img"
+            aria-label={`Seed Passport QR code for ${payload.crop}, status ${payload.status}`}
+            class="qr-svg"
+          >
+            <rect width={viewSize} height={viewSize} fill="#FFFFFF" />
+            {qrMatrix.modules.map((row, r) =>
+              row.map((dark, c) =>
+                dark ? (
+                  <rect
+                    key={`${r}-${c}`}
+                    x={c + quiet}
+                    y={r + quiet}
+                    width={1}
+                    height={1}
+                    fill="#17261C"
+                  />
+                ) : null
+              )
+            )}
+          </svg>
+        </div>
+
+        <dl class="passport-details">
+          <div class="passport-row">
+            <dt>Crop</dt>
+            <dd>{payload.crop}</dd>
+          </div>
+          <div class="passport-row">
+            <dt>Brand</dt>
+            <dd>{payload.brand}</dd>
+          </div>
+          <div class="passport-row">
+            <dt>Lot number</dt>
+            <dd>{payload.lotNumber}</dd>
+          </div>
+          <div class="passport-row">
+            <dt>Test date</dt>
+            <dd>{payload.testDate}</dd>
+          </div>
+          <div class="passport-row">
+            <dt>Sprouted / Total</dt>
+            <dd>
+              {payload.sprouted} / {payload.total} ({payload.germinationPct}%)
+            </dd>
+          </div>
+          <div class="passport-row">
+            <dt>Status</dt>
+            <dd>{payload.status}</dd>
+          </div>
+        </dl>
+
+        <div class="notice notice-wheat passport-disclaimer">
+          <strong>{PASSPORT_DISCLAIMER}</strong>
+        </div>
       </div>
+
+      <div class="card">
+        <h3 class="card-title">Update bag details (optional)</h3>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="passport-brand" class="input-label">
+              Seed brand / variety
+            </label>
+            <input
+              id="passport-brand"
+              type="text"
+              class="text-input"
+              placeholder="e.g. Sabour / Local bag"
+              value={brand}
+              onInput={(e) => onChangeBrand(e.currentTarget.value)}
+            />
+          </div>
+          <div class="form-row">
+            <label for="passport-lot" class="input-label">
+              Lot number
+            </label>
+            <input
+              id="passport-lot"
+              type="text"
+              class="text-input"
+              placeholder="e.g. LOT-2026-04"
+              value={lotNumber}
+              onInput={(e) => onChangeLotNumber(e.currentTarget.value)}
+            />
+          </div>
+        </div>
+      </div>
+
       <div class="action-bar">
-        <button type="button" class="btn btn-secondary" onClick={onBack}>
+        <button type="button" class="btn btn-primary" onClick={onBack}>
           <IconBack />
           <span>Back to Sowing Card</span>
         </button>

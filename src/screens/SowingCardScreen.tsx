@@ -1,23 +1,67 @@
-import type { AssessResult } from '../lib/assess';
-import { IconBack, IconQr } from '../components/Icons';
+import { useState } from 'preact/hooks';
+import { CROP_LABELS, type AssessResult } from '../lib/assess';
+import { buildShareText, buildSmsHref } from '../lib/passport';
+import {
+  IconAlert,
+  IconBack,
+  IconCheck,
+  IconQr,
+  IconShare,
+  IconStop,
+} from '../components/Icons';
 
 interface SowingCardScreenProps {
   result: AssessResult;
   plannedKg: number;
+  countMethod: 'hand' | 'photo';
   isSample: boolean;
   onChangePlannedKg: (kg: number) => void;
   onBack: () => void;
   onOpenPassport: () => void;
 }
 
+function StatusIcon({ tone }: { tone: AssessResult['tone'] }) {
+  if (tone === 'green') return <IconCheck size={24} />;
+  if (tone === 'danger') return <IconStop size={24} />;
+  return <IconAlert size={24} />;
+}
+
 export function SowingCardScreen({
   result,
   plannedKg,
+  countMethod,
   isSample,
   onChangePlannedKg,
   onBack,
   onOpenPassport,
 }: SowingCardScreenProps) {
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  const shareText = buildShareText(result);
+  const smsHref = buildSmsHref(shareText);
+
+  const handleShare = async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({
+          title: `BuaiCheck: ${CROP_LABELS[result.crop]}`,
+          text: shareText,
+        });
+        setShareNote('Shared Sowing Card.');
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(shareText);
+        setShareNote('Sowing Card copied to clipboard. Paste into SMS or chat.');
+        return;
+      }
+      setShareNote('Use the Send by SMS button below to share.');
+    } catch (err) {
+      if ((err as Error).name !== 'AbortError') {
+        setShareNote('Could not open share sheet. Try Send by SMS.');
+      }
+    }
+  };
+
   return (
     <section aria-labelledby="card-heading">
       <h2 id="card-heading" class="section-title">
@@ -26,16 +70,19 @@ export function SowingCardScreen({
 
       {isSample && (
         <div class="notice notice-wheat" role="status">
-          <strong>Sample data (demo):</strong> Change any input to test your own
+          <strong>Sample data (demo):</strong> Change any input to check your own
           seed lot.
         </div>
       )}
 
       <div class={`status-banner status-${result.tone}`} aria-live="polite">
-        <div class="status-title">{result.status}</div>
+        <div class="status-header">
+          <StatusIcon tone={result.tone} />
+          <span class="status-title">{result.status}</span>
+        </div>
         <div class="status-sub">
-          {result.crop} germination: {result.germinationPct}% ({result.sprouted}/
-          {result.total}) — standard {result.standardPct}%
+          {CROP_LABELS[result.crop]} germination: {result.germinationPct}% (
+          {result.sprouted}/{result.total}) — standard {result.standardPct}%
         </div>
       </div>
 
@@ -61,28 +108,31 @@ export function SowingCardScreen({
           />
         </div>
 
-        <div class="kg-grid">
-          <div class="kg-box">
-            <span class="kg-label">Planned</span>
-            <strong class="kg-value">{result.plannedKg} kg</strong>
+        {result.adjustedKg === null ? (
+          <div class="notice notice-danger kg-stop-note">
+            <strong>No adjusted kg calculated:</strong> Germination is below 60%.
+            Do not sow this seed lot.
           </div>
-          <div class="kg-box">
-            <span class="kg-label">Adjusted</span>
-            <strong class="kg-value">
-              {result.adjustedKg === null ? 'Do not sow' : `${result.adjustedKg} kg`}
-            </strong>
+        ) : (
+          <div class="kg-grid">
+            <div class="kg-box">
+              <span class="kg-label">Planned kg</span>
+              <strong class="kg-value">{result.plannedKg} kg</strong>
+            </div>
+            <div class="kg-box">
+              <span class="kg-label">Adjusted kg</span>
+              <strong class="kg-value">{result.adjustedKg} kg</strong>
+            </div>
+            <div class="kg-box">
+              <span class="kg-label">Extra kg</span>
+              <strong class="kg-value">+{result.extraKg} kg</strong>
+            </div>
           </div>
-          <div class="kg-box">
-            <span class="kg-label">Extra</span>
-            <strong class="kg-value">
-              {result.extraKg === null ? '—' : `+${result.extraKg} kg`}
-            </strong>
-          </div>
-        </div>
+        )}
       </div>
 
       <div class="card">
-        <h3 class="card-title">Why</h3>
+        <h3 class="card-title">Every reason</h3>
         <ul class="plain-list">
           {result.reasons.map((r, i) => (
             <li key={i}>{r}</li>
@@ -98,6 +148,36 @@ export function SowingCardScreen({
           ))}
         </ul>
       </div>
+
+      <div class="card">
+        <h3 class="card-title">Share Sowing Card</h3>
+        <div class="share-row">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            onClick={handleShare}
+          >
+            <IconShare />
+            <span>Share / Copy</span>
+          </button>
+          <a href={smsHref} class="btn btn-wheat">
+            <IconShare />
+            <span>Send by SMS</span>
+          </a>
+        </div>
+        {shareNote && (
+          <p class="helper-text share-feedback" aria-live="polite">
+            {shareNote}
+          </p>
+        )}
+      </div>
+
+      <p class="safety-note">
+        Soil and rain are as reported by the farmer.
+        {countMethod === 'photo'
+          ? ' AI count is an estimate — verify markers before sowing.'
+          : ''}
+      </p>
 
       <div class="action-bar action-bar-split">
         <button type="button" class="btn btn-secondary" onClick={onBack}>

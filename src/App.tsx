@@ -179,6 +179,7 @@ export function App() {
           <SowingCardScreen
             result={result}
             plannedKg={state.plannedKg}
+            countMethod={state.countMethod}
             isSample={state.isSample}
             onChangePlannedKg={(plannedKg) =>
               setState((prev) => ({ ...prev, plannedKg }))
@@ -194,6 +195,13 @@ export function App() {
             brand={state.brand}
             lotNumber={state.lotNumber}
             countDate={state.countDate}
+            isSample={state.isSample}
+            onChangeBrand={(brand) =>
+              setState((prev) => ({ ...prev, brand, isSample: false }))
+            }
+            onChangeLotNumber={(lotNumber) =>
+              setState((prev) => ({ ...prev, lotNumber, isSample: false }))
+            }
             onBack={() => setScreen('card')}
           />
         )}
