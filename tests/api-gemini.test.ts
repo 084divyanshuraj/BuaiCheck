@@ -44,7 +44,7 @@ describe('API endpoints with mocked @google/genai', () => {
   beforeEach(() => {
     generateContentMock.mockReset();
     process.env.GEMINI_API_KEY = 'test-fake-key';
-    process.env.GEMINI_MODEL = 'gemini-2.5-flash';
+    process.env.GEMINI_MODEL = 'gemini-3.5-flash-lite';
   });
 
   afterEach(() => {
@@ -74,7 +74,7 @@ describe('API endpoints with mocked @google/genai', () => {
       expect(json).toEqual({
         ok: true,
         service: 'buaicheck',
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         aiConfigured: true,
       });
     });
@@ -132,7 +132,7 @@ describe('API endpoints with mocked @google/genai', () => {
         model: string;
         config: { responseMimeType: string; responseSchema: unknown };
       };
-      expect(callArg.model).toBe('gemini-2.5-flash');
+      expect(callArg.model).toBe('gemini-3.5-flash-lite');
       expect(callArg.config.responseMimeType).toBe('application/json');
       expect(callArg.config.responseSchema).toBeTruthy();
     });

@@ -93,6 +93,28 @@ export function SowingCardScreen({
         </div>
       </div>
 
+      <div
+        class="card"
+        role="region"
+        aria-label={`Germination meter: ${result.germinationPct} percent vs ${result.standardPct} percent standard`}
+      >
+        <div class="meter-labels">
+          <span>Your seed: <strong>{result.germinationPct}%</strong></span>
+          <span>60% min · <strong>{result.standardPct}%</strong> std</span>
+        </div>
+        <div class="meter-track" aria-hidden="true">
+          <div
+            class={`meter-fill meter-${result.tone}`}
+            style={{ width: `${Math.min(100, Math.max(0, result.germinationPct))}%` }}
+          />
+          <span class="meter-tick meter-tick-min" style={{ left: '60%' }} />
+          <span
+            class="meter-tick meter-tick-std"
+            style={{ left: `${result.standardPct}%` }}
+          />
+        </div>
+      </div>
+
       <div class="card">
         <div class="form-row">
           <label for="planned-kg-input" class="input-label">

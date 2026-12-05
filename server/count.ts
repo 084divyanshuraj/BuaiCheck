@@ -2,9 +2,10 @@ import { GoogleGenAI, Type } from '@google/genai';
 import type { Request, Response } from 'express';
 
 const MAX_BYTES = 2 * 1024 * 1024;
-const TIMEOUT_MS = 25_000;
+const TIMEOUT_MS = 35_000;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 20;
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export interface SeedPoint {
   x: number;
@@ -54,8 +55,9 @@ const COUNT_PROMPT = [
   'You are helping a farmer count sprouted seeds from a wet-cloth germination test.',
   'First decide if this image actually shows seeds on a cloth, paper, tray, or hand.',
   'If it is not a seed photo, set isSeedPhoto to false and points to [].',
-  'If it is a seed photo, mark every visible seed once with normalized coordinates x (0..1 left to right) and y (0..1 top to bottom).',
-  'Set sprouted to true when a root or shoot is clearly emerging from the seed, otherwise false.',
+  'If it is a seed photo, scan row by row (top to bottom, left to right) so every visible seed is counted once.',
+  'Place normalized coordinates x (0..1 left to right) and y (0..1 top to bottom) at the center of each seed body.',
+  'Set sprouted to true when a pale white root or shoot is clearly emerging from the seed coat, otherwise false.',
   'Return JSON only matching the schema.',
 ].join(' ');
 
@@ -185,7 +187,7 @@ async function callGeminiAnalyzer(jpegBase64: string): Promise<CountResult> {
     );
   }
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
   const ai = new GoogleGenAI({ apiKey });
 
   const controller = new AbortController();

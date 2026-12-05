@@ -1,4 +1,4 @@
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import type { AssessResult } from '../lib/assess';
 import {
   buildPassportPayload,
@@ -6,7 +6,7 @@ import {
   generateQrMatrix,
   PASSPORT_DISCLAIMER,
 } from '../lib/passport';
-import { IconBack, IconQr } from '../components/Icons';
+import { IconBack, IconQr, IconShare } from '../components/Icons';
 
 interface PassportScreenProps {
   result: AssessResult;
@@ -29,15 +29,28 @@ export function PassportScreen({
   onChangeLotNumber,
   onBack,
 }: PassportScreenProps) {
+  const [copyNote, setCopyNote] = useState<string | null>(null);
   const payload = useMemo(
     () => buildPassportPayload(result, brand, lotNumber, countDate),
     [result, brand, lotNumber, countDate]
   );
 
-  const qrMatrix = useMemo(
-    () => generateQrMatrix(formatPassportQrText(payload)),
-    [payload]
-  );
+  const passportText = useMemo(() => formatPassportQrText(payload), [payload]);
+
+  const qrMatrix = useMemo(() => generateQrMatrix(passportText), [passportText]);
+
+  const handleCopyPassport = async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(passportText);
+        setCopyNote('Seed Passport text copied.');
+      } else {
+        setCopyNote('Clipboard is not available on this browser.');
+      }
+    } catch {
+      setCopyNote('Could not copy Passport text.');
+    }
+  };
 
   const quiet = 2;
   const viewSize = qrMatrix.size + quiet * 2;
@@ -119,6 +132,20 @@ export function PassportScreen({
         <div class="notice notice-wheat passport-disclaimer">
           <strong>{PASSPORT_DISCLAIMER}</strong>
         </div>
+
+        <button
+          type="button"
+          class="btn btn-secondary copy-passport-btn"
+          onClick={handleCopyPassport}
+        >
+          <IconShare />
+          <span>Copy Passport details</span>
+        </button>
+        {copyNote && (
+          <p class="helper-text share-feedback" aria-live="polite">
+            {copyNote}
+          </p>
+        )}
       </div>
 
       <div class="card">

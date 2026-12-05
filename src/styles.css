@@ -740,3 +740,62 @@ textarea {
   flex-wrap: wrap;
   gap: 6px;
 }
+
+.sample-photo-btn {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.copy-passport-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.meter-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.meter-track {
+  position: relative;
+  height: 20px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+}
+
+.meter-green {
+  background: var(--green);
+}
+
+.meter-wheat {
+  background: var(--wheat);
+}
+
+.meter-soil {
+  background: var(--soil);
+}
+
+.meter-danger {
+  background: var(--danger);
+}
+
+.meter-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--border);
+}
+
+.meter-tick-min {
+  background: var(--danger);
+}

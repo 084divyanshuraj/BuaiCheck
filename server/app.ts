@@ -2,7 +2,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createCountHandler, type CountAnalyzer } from './count.js';
+import { createCountHandler, DEFAULT_GEMINI_MODEL, type CountAnalyzer } from './count.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,7 +19,7 @@ export function createApp(options: AppOptions = {}) {
   app.use(express.json({ limit: '3mb' }));
 
   app.get('/api/health', (_req, res) => {
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
     res.json({
       ok: true,
       service: 'buaicheck',

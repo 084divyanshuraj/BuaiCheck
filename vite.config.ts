@@ -7,7 +7,7 @@ export default defineConfig({
     preact(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
+      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'sample-seeds.jpg'],
       manifest: {
         name: 'BuaiCheck - Seed & Field Check',
         short_name: 'BuaiCheck',

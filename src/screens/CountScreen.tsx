@@ -105,12 +105,7 @@ export function CountScreen({
     validateAndApply(sproutedText, val);
   };
 
-  const handleFileChange = async (e: Event) => {
-    const input = e.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-
+  const handleFile = async (file: File, isSamplePhoto = false) => {
     setPhotoStage('compressing');
     setPhotoMessage(null);
     try {
@@ -124,6 +119,11 @@ export function CountScreen({
           tone: 'wheat',
           text: 'You are offline. Photo saved to queue and will count when back online.',
         });
+      } else if (isSamplePhoto) {
+        setPhotoMessage({
+          tone: 'wheat',
+          text: 'Sample seed photo (demo) counted by AI. Tap any marker below to adjust.',
+        });
       }
     } catch (err) {
       setPhotoMessage({
@@ -131,6 +131,36 @@ export function CountScreen({
         text: (err as Error).message || 'Could not process photo.',
       });
     } finally {
+      setPhotoStage('idle');
+    }
+  };
+
+  const handleFileChange = async (e: Event) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    await handleFile(file, false);
+  };
+
+  const handleUseSamplePhoto = async () => {
+    setPhotoStage('compressing');
+    setPhotoMessage(null);
+    try {
+      const res = await fetch('/sample-seeds.jpg');
+      if (!res.ok) {
+        throw new Error('Sample photo is not available right now.');
+      }
+      const blob = await res.blob();
+      const file = new File([blob], 'sample-seeds.jpg', {
+        type: 'image/jpeg',
+      });
+      await handleFile(file, true);
+    } catch (err) {
+      setPhotoMessage({
+        tone: 'danger',
+        text: (err as Error).message || 'Could not load sample photo.',
+      });
       setPhotoStage('idle');
     }
   };
@@ -269,6 +299,18 @@ export function CountScreen({
                   : online
                   ? 'Take or choose seed photo'
                   : 'Save photo to offline queue'}
+              </span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary sample-photo-btn"
+              disabled={photoBusy}
+              onClick={handleUseSamplePhoto}
+            >
+              <span>
+                {online
+                  ? 'Try sample seed photo with AI (demo)'
+                  : 'Queue sample seed photo (demo)'}
               </span>
             </button>
             <input
