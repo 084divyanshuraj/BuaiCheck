@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   createRateLimiter,
   decodeAndValidateJpeg,
@@ -6,6 +6,7 @@ import {
 } from '../server/count';
 import { createApp } from '../server/app';
 import { countPoints } from '../src/lib/image';
+import { NetworkRetryError, postPhotoCount } from '../src/lib/queue';
 
 const TINY_JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46]);
 const TINY_JPEG_B64 = TINY_JPEG.toString('base64');
@@ -113,6 +114,19 @@ describe('server/count guards and validation', () => {
       });
     } finally {
       server.close();
+    }
+  });
+
+  it('maps fetch network failure to NetworkRetryError for offline queue auto-retry', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    try {
+      await expect(postPhotoCount(TINY_JPEG_B64)).rejects.toBeInstanceOf(
+        NetworkRetryError
+      );
+    } finally {
+      fetchSpy.mockRestore();
     }
   });
 });

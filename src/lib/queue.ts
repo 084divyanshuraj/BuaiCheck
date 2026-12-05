@@ -95,12 +95,26 @@ export async function resetStaleSendingItems(): Promise<PhotoQueueItem[]> {
   return items;
 }
 
+export class NetworkRetryError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NetworkRetryError';
+  }
+}
+
 export async function postPhotoCount(base64: string): Promise<PhotoCountResponse> {
-  const response = await fetch('/api/count', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ imageBase64: base64 }),
-  });
+  let response: Response;
+  try {
+    response = await fetch('/api/count', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageBase64: base64 }),
+    });
+  } catch {
+    throw new NetworkRetryError(
+      'Network dropped while sending photo. Saved in queue to auto-retry when signal returns.'
+    );
+  }
 
   const payload = (await response.json().catch(() => null)) as
     | PhotoCountResponse

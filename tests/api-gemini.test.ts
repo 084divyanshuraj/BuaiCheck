@@ -64,6 +64,9 @@ describe('API endpoints with mocked @google/genai', () => {
     await withServer(async (base) => {
       const res = await fetch(`${base}/api/health`);
       expect(res.status).toBe(200);
+      expect(res.headers.get('cache-control')).toBe('no-store');
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(res.headers.get('x-frame-options')).toBe('SAMEORIGIN');
       const text = await res.text();
       expect(text).not.toContain('test-fake-key');
       const json = JSON.parse(text) as {

@@ -11,6 +11,7 @@ import {
   deleteQueueItem,
   enqueuePhoto,
   listQueueItems,
+  NetworkRetryError,
   postPhotoCount,
   resetStaleSendingItems,
   updateQueueItem,
@@ -137,9 +138,10 @@ export function App() {
         }
         return done;
       } catch (err) {
+        const isNetDrop = err instanceof NetworkRetryError;
         const failed: PhotoQueueItem = {
           ...sending,
-          status: 'Failed',
+          status: isNetDrop ? 'Waiting' : 'Failed',
           error: (err as Error).message || 'Could not count seeds from photo.',
         };
         await updateQueueItem(failed);
@@ -237,6 +239,11 @@ export function App() {
       return;
     }
     const done = await processItem(item);
+    if (done.status === 'Waiting') {
+      throw new Error(
+        done.error || 'Network dropped. Saved to queue to auto-retry when back online.'
+      );
+    }
     if (done.status === 'Failed') {
       throw new Error(done.error || 'Photo count failed. Saved in queue to retry.');
     }
