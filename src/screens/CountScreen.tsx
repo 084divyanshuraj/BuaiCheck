@@ -61,7 +61,8 @@ export function CountScreen({
     text: string;
   } | null>(null);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
   const handTabRef = useRef<HTMLButtonElement>(null);
   const photoTabRef = useRef<HTMLButtonElement>(null);
 
@@ -284,23 +285,36 @@ export function CountScreen({
       ) : (
         <div id="panel-photo" role="tabpanel" aria-labelledby="tab-photo">
           <div class="card">
-            <button
-              type="button"
-              class="btn btn-wheat upload-label"
-              disabled={photoBusy}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <IconCamera />
-              <span>
-                {photoStage === 'compressing'
-                  ? 'Compressing photo...'
-                  : photoStage === 'counting'
-                  ? 'Counting seeds with AI...'
-                  : online
-                  ? 'Take or choose seed photo'
-                  : 'Save photo to offline queue'}
-              </span>
-            </button>
+            <div class="photo-pick-row">
+              <button
+                type="button"
+                class="btn btn-wheat"
+                disabled={photoBusy}
+                onClick={() => cameraInputRef.current?.click()}
+              >
+                <IconCamera />
+                <span>
+                  {photoStage === 'compressing'
+                    ? 'Compressing...'
+                    : photoStage === 'counting'
+                    ? 'Counting...'
+                    : online
+                    ? 'Take photo'
+                    : 'Camera (queue)'}
+                </span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                disabled={photoBusy}
+                onClick={() => galleryInputRef.current?.click()}
+              >
+                <IconCamera />
+                <span>
+                  {online ? 'Upload picture' : 'Upload (queue)'}
+                </span>
+              </button>
+            </div>
             <button
               type="button"
               class="btn btn-secondary sample-photo-btn"
@@ -314,12 +328,22 @@ export function CountScreen({
               </span>
             </button>
             <input
-              ref={fileInputRef}
-              id="seed-photo-input"
+              ref={cameraInputRef}
+              id="seed-camera-input"
               type="file"
               accept="image/*"
               capture="environment"
-              aria-label="Choose seed test photo"
+              aria-label="Take seed test photo with camera"
+              class="sr-only"
+              disabled={photoBusy}
+              onChange={handleFileChange}
+            />
+            <input
+              ref={galleryInputRef}
+              id="seed-gallery-input"
+              type="file"
+              accept="image/*"
+              aria-label="Upload seed test picture from device"
               class="sr-only"
               disabled={photoBusy}
               onChange={handleFileChange}
