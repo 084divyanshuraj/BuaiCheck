@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { assess } from './lib/assess';
 import {
+  fetchTestedBatches,
+  loadCachedBatches,
+  mergeBatches,
+  publishTestedBatch,
+  type TestedBatch,
+} from './lib/batches';
+import {
   deleteLotCheck,
   listLotChecks,
   saveLotCheck,
@@ -33,6 +40,7 @@ import { SeedTestScreen } from './screens/SeedTestScreen';
 import { CountScreen } from './screens/CountScreen';
 import { SowingCardScreen } from './screens/SowingCardScreen';
 import { PassportScreen } from './screens/PassportScreen';
+import { BatchesScreen } from './screens/BatchesScreen';
 
 const STORAGE_KEY = 'buaicheck:state:v1';
 
@@ -62,8 +70,9 @@ function loadSavedState(): AppState {
 const STEP_TABS: { id: Exclude<ScreenId, 'passport'>; label: string }[] = [
   { id: 'field', label: '1. Field' },
   { id: 'test', label: '2. Test' },
-  { id: 'count', label: '3. AI Count' },
+  { id: 'count', label: '3. AI' },
   { id: 'card', label: '4. Card' },
+  { id: 'batches', label: 'Batches' },
 ];
 
 export function App() {
@@ -72,6 +81,11 @@ export function App() {
   const [savedChecks, setSavedChecks] = useState<SavedLotCheck[]>(() =>
     listLotChecks()
   );
+  const [serverBatches, setServerBatches] = useState<TestedBatch[]>(() =>
+    loadCachedBatches()
+  );
+  const [batchesFromServer, setBatchesFromServer] = useState(false);
+  const [batchesLoading, setBatchesLoading] = useState(false);
   const [queue, setQueue] = useState<PhotoQueueItem[]>([]);
   const [online, setOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -84,6 +98,17 @@ export function App() {
       setQueue(items);
     } catch {
       // IndexedDB unavailable in restricted environments
+    }
+  }, []);
+
+  const refreshBatches = useCallback(async () => {
+    setBatchesLoading(true);
+    try {
+      const res = await fetchTestedBatches();
+      setServerBatches(res.batches);
+      setBatchesFromServer(res.fromServer);
+    } finally {
+      setBatchesLoading(false);
     }
   }, []);
 
@@ -181,9 +206,12 @@ export function App() {
         // Ignore IndexedDB unavailability
       });
 
+    void refreshBatches();
+
     const onOnline = () => {
       setOnline(true);
       void flushWaitingQueue();
+      void refreshBatches();
     };
     const onOffline = () => setOnline(false);
 
@@ -194,7 +222,7 @@ export function App() {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };
-  }, [flushWaitingQueue]);
+  }, [flushWaitingQueue, refreshBatches]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.localStorage) return;
@@ -348,6 +376,48 @@ export function App() {
 
   const handleDeleteSavedCheck = (id: string) => {
     setSavedChecks(deleteLotCheck(id));
+  };
+
+  const mergedBatches = useMemo(
+    () => mergeBatches(serverBatches, savedChecks),
+    [serverBatches, savedChecks]
+  );
+
+  const handlePublishBatch = async () => {
+    await publishTestedBatch({
+      crop: state.crop,
+      brand: state.brand,
+      lotNumber: state.lotNumber,
+      testDate: state.countDate,
+      sprouted: result.sprouted,
+      total: result.total,
+      status: result.status,
+      isSample: state.isSample,
+    });
+    await refreshBatches();
+  };
+
+  const handleOpenBatchPassport = (batch: TestedBatch) => {
+    setState((prev) => ({
+      ...prev,
+      crop: batch.crop,
+      brand: batch.brand,
+      lotNumber: batch.lotNumber,
+      countDate: batch.testDate,
+      sprouted: batch.sprouted,
+      total: batch.total,
+      plannedKg: defaultPlannedKg(batch.crop),
+      soil: batch.status === 'Hold and Fix Field' ? 'Dry' : 'Moist',
+      rain: 'Normal',
+      previousCrop: batch.crop === 'Rice' ? 'Wheat' : 'Rice',
+      countMethod: 'hand',
+      photoDataUrl: null,
+      points: [],
+      confidence: null,
+      aiNote: null,
+      isSample: batch.isSample,
+    }));
+    setScreen('passport');
   };
 
   return (
@@ -513,13 +583,28 @@ export function App() {
             lotNumber={state.lotNumber}
             countDate={state.countDate}
             isSample={state.isSample}
+            online={online}
             onChangeBrand={(brand) =>
               setState((prev) => ({ ...prev, brand, isSample: false }))
             }
             onChangeLotNumber={(lotNumber) =>
               setState((prev) => ({ ...prev, lotNumber, isSample: false }))
             }
+            onPublishBatch={handlePublishBatch}
+            onOpenBatches={() => setScreen('batches')}
             onBack={() => setScreen('card')}
+          />
+        )}
+
+        {screen === 'batches' && (
+          <BatchesScreen
+            batches={mergedBatches}
+            loading={batchesLoading}
+            online={online}
+            fromServer={batchesFromServer}
+            onRefresh={() => void refreshBatches()}
+            onOpenBatchPassport={handleOpenBatchPassport}
+            onStartOwnCheck={() => setScreen('field')}
           />
         )}
       </main>

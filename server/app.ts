@@ -2,6 +2,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createBatchesRouter } from './batches.js';
 import { createCountHandler, DEFAULT_GEMINI_MODEL, type CountAnalyzer } from './count.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -46,6 +47,9 @@ export function createApp(options: AppOptions = {}) {
     });
   });
 
+  const batchesRouter = createBatchesRouter();
+  app.get('/api/batches', batchesRouter.listBatches);
+  app.post('/api/batches', batchesRouter.addBatch);
   app.post('/api/count', createCountHandler(options.analyzer));
 
   app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {

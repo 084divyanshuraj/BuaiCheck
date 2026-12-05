@@ -1,6 +1,12 @@
 import type { Crop, PreviousCrop, RainLevel, SoilState } from './assess';
 
-export type ScreenId = 'field' | 'test' | 'count' | 'card' | 'passport';
+export type ScreenId =
+  | 'field'
+  | 'test'
+  | 'count'
+  | 'card'
+  | 'passport'
+  | 'batches';
 
 export interface SeedPoint {
   x: number;

@@ -15,8 +15,11 @@ interface PassportScreenProps {
   lotNumber: string;
   countDate: string;
   isSample: boolean;
+  online: boolean;
   onChangeBrand: (brand: string) => void;
   onChangeLotNumber: (lot: string) => void;
+  onPublishBatch: () => Promise<void>;
+  onOpenBatches: () => void;
   onBack: () => void;
 }
 
@@ -26,11 +29,15 @@ export function PassportScreen({
   lotNumber,
   countDate,
   isSample,
+  online,
   onChangeBrand,
   onChangeLotNumber,
+  onPublishBatch,
+  onOpenBatches,
   onBack,
 }: PassportScreenProps) {
   const [copyNote, setCopyNote] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
   const payload = useMemo(
     () => buildPassportPayload(result, brand, lotNumber, countDate),
     [result, brand, lotNumber, countDate]
@@ -190,6 +197,43 @@ export function PassportScreen({
             >
               <IconShare />
               <span>Copy Passport text</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              disabled={publishing || !online}
+              onClick={async () => {
+                if (!lotNumber.trim()) {
+                  setCopyNote('Enter a lot number below first to share this batch.');
+                  return;
+                }
+                setPublishing(true);
+                setCopyNote(null);
+                try {
+                  await onPublishBatch();
+                  setCopyNote('Shared to Tested Batches list so other farmers can search it.');
+                } catch (err) {
+                  setCopyNote((err as Error).message || 'Could not share batch.');
+                } finally {
+                  setPublishing(false);
+                }
+              }}
+            >
+              <IconShare />
+              <span>
+                {publishing
+                  ? 'Sharing batch...'
+                  : online
+                  ? 'Share to Tested Batches'
+                  : 'Offline (share when online)'}
+              </span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onClick={onOpenBatches}
+            >
+              <span>Browse Tested Batches</span>
             </button>
           </div>
           {copyNote && (
