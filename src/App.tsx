@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { assess } from './lib/assess';
+import {
+  deleteLotCheck,
+  listLotChecks,
+  saveLotCheck,
+  type SavedLotCheck,
+} from './lib/history';
 import { countPoints } from './lib/image';
 import {
   deleteQueueItem,
@@ -61,6 +67,9 @@ const STEP_TABS: { id: Exclude<ScreenId, 'passport'>; label: string }[] = [
 export function App() {
   const [screen, setScreen] = useState<ScreenId>('field');
   const [state, setState] = useState<AppState>(() => loadSavedState());
+  const [savedChecks, setSavedChecks] = useState<SavedLotCheck[]>(() =>
+    listLotChecks()
+  );
   const [queue, setQueue] = useState<PhotoQueueItem[]>([]);
   const [online, setOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -268,6 +277,52 @@ export function App() {
     setState(createInitialState());
   };
 
+  const handleSaveCheck = () => {
+    const next = saveLotCheck({
+      crop: state.crop,
+      previousCrop: state.previousCrop,
+      rain: state.rain,
+      soil: state.soil,
+      brand: state.brand,
+      lotNumber: state.lotNumber,
+      countDate: state.countDate,
+      sprouted: result.sprouted,
+      total: result.total,
+      germinationPct: result.germinationPct,
+      plannedKg: result.plannedKg,
+      adjustedKg: result.adjustedKg,
+      status: result.status,
+      tone: result.tone,
+    });
+    setSavedChecks(next);
+  };
+
+  const handleLoadSavedCheck = (item: SavedLotCheck) => {
+    setState((prev) => ({
+      ...prev,
+      crop: item.crop,
+      previousCrop: item.previousCrop,
+      rain: item.rain,
+      soil: item.soil,
+      brand: item.brand,
+      lotNumber: item.lotNumber,
+      countDate: item.countDate,
+      sprouted: item.sprouted,
+      total: item.total,
+      plannedKg: item.plannedKg,
+      countMethod: 'hand',
+      photoDataUrl: null,
+      points: [],
+      confidence: null,
+      isSample: false,
+    }));
+    setScreen('card');
+  };
+
+  const handleDeleteSavedCheck = (id: string) => {
+    setSavedChecks(deleteLotCheck(id));
+  };
+
   return (
     <div class="app-shell">
       <header class="topbar">
@@ -313,6 +368,7 @@ export function App() {
             rain={state.rain}
             soil={state.soil}
             isSample={state.isSample}
+            savedChecks={savedChecks}
             onSelectCrop={(crop) =>
               setState((prev) => ({
                 ...prev,
@@ -332,6 +388,8 @@ export function App() {
               setState((prev) => ({ ...prev, soil, isSample: false }))
             }
             onLoadSample={handleLoadSample}
+            onLoadSavedCheck={handleLoadSavedCheck}
+            onDeleteSavedCheck={handleDeleteSavedCheck}
             onReset={handleReset}
             onNext={() => setScreen('test')}
           />
@@ -413,6 +471,7 @@ export function App() {
             onChangePlannedKg={(plannedKg) =>
               setState((prev) => ({ ...prev, plannedKg }))
             }
+            onSaveCheck={handleSaveCheck}
             onBack={() => setScreen('count')}
             onOpenPassport={() => setScreen('passport')}
           />

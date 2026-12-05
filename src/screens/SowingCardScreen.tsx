@@ -7,6 +7,7 @@ import {
   IconCheck,
   IconQr,
   IconShare,
+  IconSpeaker,
   IconStop,
 } from '../components/Icons';
 
@@ -16,6 +17,7 @@ interface SowingCardScreenProps {
   countMethod: 'hand' | 'photo';
   isSample: boolean;
   onChangePlannedKg: (kg: number) => void;
+  onSaveCheck: () => void;
   onBack: () => void;
   onOpenPassport: () => void;
 }
@@ -32,19 +34,52 @@ export function SowingCardScreen({
   countMethod,
   isSample,
   onChangePlannedKg,
+  onSaveCheck,
   onBack,
   onOpenPassport,
 }: SowingCardScreenProps) {
   const [shareNote, setShareNote] = useState<string | null>(null);
+  const [savedNote, setSavedNote] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [kgText, setKgText] = useState(() => String(plannedKg));
   const [kgError, setKgError] = useState<string | null>(null);
   const shareText = buildShareText(result);
   const smsHref = buildSmsHref(shareText);
+  const speechSupported =
+    typeof window !== 'undefined' && 'speechSynthesis' in window;
 
   useEffect(() => {
     setKgText(String(plannedKg));
     setKgError(null);
-  }, [plannedKg]);
+    setSavedNote(false);
+  }, [plannedKg, result.crop, result.sprouted, result.total, result.status]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const handleToggleSpeak = () => {
+    if (!speechSupported) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(
+      `${CROP_LABELS[result.crop]}. Status: ${result.status}. Germination ${result.germinationPct} percent. ${result.actions.join(' ')}`
+    );
+    msg.lang = 'en-IN';
+    msg.rate = 0.95;
+    msg.onend = () => setSpeaking(false);
+    msg.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(msg);
+  };
 
   const handleShare = async () => {
     try {
@@ -91,6 +126,16 @@ export function SowingCardScreen({
           {CROP_LABELS[result.crop]} germination: {result.germinationPct}% (
           {result.sprouted}/{result.total}) — standard {result.standardPct}%
         </div>
+        {speechSupported && (
+          <button
+            type="button"
+            class="btn btn-secondary btn-compact speak-btn"
+            onClick={handleToggleSpeak}
+          >
+            <IconSpeaker size={18} />
+            <span>{speaking ? 'Stop reading' : 'Read aloud'}</span>
+          </button>
+        )}
       </div>
 
       <div
@@ -197,7 +242,7 @@ export function SowingCardScreen({
       </div>
 
       <div class="card">
-        <h3 class="card-title">Share Sowing Card</h3>
+        <h3 class="card-title">Share or save offline</h3>
         <div class="share-row">
           <button
             type="button"
@@ -212,6 +257,17 @@ export function SowingCardScreen({
             <span>Send by SMS</span>
           </a>
         </div>
+        <button
+          type="button"
+          class="btn btn-secondary save-check-btn"
+          onClick={() => {
+            onSaveCheck();
+            setSavedNote(true);
+          }}
+        >
+          <IconCheck />
+          <span>{savedNote ? 'Saved to this phone' : 'Save check for bag comparison'}</span>
+        </button>
         {shareNote && (
           <p class="helper-text share-feedback" aria-live="polite">
             {shareNote}

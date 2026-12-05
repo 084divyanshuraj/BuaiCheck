@@ -1,4 +1,5 @@
 import type { Crop, PreviousCrop, RainLevel, SoilState } from '../lib/assess';
+import type { SavedLotCheck } from '../lib/history';
 import { TapCardGroup, type TapOption } from '../components/TapCardGroup';
 import {
   IconDroplet,
@@ -15,11 +16,14 @@ interface FieldDetailsScreenProps {
   rain: RainLevel;
   soil: SoilState;
   isSample: boolean;
+  savedChecks: SavedLotCheck[];
   onSelectCrop: (crop: Crop) => void;
   onSelectPreviousCrop: (prev: PreviousCrop) => void;
   onSelectRain: (rain: RainLevel) => void;
   onSelectSoil: (soil: SoilState) => void;
   onLoadSample: () => void;
+  onLoadSavedCheck: (item: SavedLotCheck) => void;
+  onDeleteSavedCheck: (id: string) => void;
   onReset: () => void;
   onNext: () => void;
 }
@@ -56,11 +60,14 @@ export function FieldDetailsScreen({
   rain,
   soil,
   isSample,
+  savedChecks,
   onSelectCrop,
   onSelectPreviousCrop,
   onSelectRain,
   onSelectSoil,
   onLoadSample,
+  onLoadSavedCheck,
+  onDeleteSavedCheck,
   onReset,
   onNext,
 }: FieldDetailsScreenProps) {
@@ -143,6 +150,44 @@ export function FieldDetailsScreen({
           <span>Next: Seed test steps</span>
         </button>
       </div>
+
+      {savedChecks.length > 0 && (
+        <div class="card saved-lots-card">
+          <h3 class="card-title">Saved seed checks ({savedChecks.length})</h3>
+          <ul class="saved-lots-list">
+            {savedChecks.map((item) => (
+              <li key={item.id} class="saved-lot-item">
+                <div class="saved-lot-main">
+                  <strong>
+                    {item.crop} — {item.germinationPct}% ({item.sprouted}/{item.total})
+                  </strong>
+                  <span class="saved-lot-meta">
+                    {item.status}
+                    {item.brand ? ` · ${item.brand}` : ''}
+                    {item.lotNumber ? ` (${item.lotNumber})` : ''}
+                  </span>
+                </div>
+                <div class="saved-lot-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-compact"
+                    onClick={() => onLoadSavedCheck(item)}
+                  >
+                    Open
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-compact"
+                    onClick={() => onDeleteSavedCheck(item.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

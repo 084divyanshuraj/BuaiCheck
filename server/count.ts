@@ -53,11 +53,10 @@ const COUNT_SCHEMA = {
 
 const COUNT_PROMPT = [
   'You are helping a farmer count sprouted seeds from a wet-cloth germination test.',
-  'First decide if this image actually shows seeds on a cloth, paper, tray, or hand.',
-  'If it is not a seed photo, set isSeedPhoto to false and points to [].',
-  'If it is a seed photo, scan row by row (top to bottom, left to right) so every visible seed is counted once.',
-  'Place normalized coordinates x (0..1 left to right) and y (0..1 top to bottom) at the center of each seed body.',
-  'Set sprouted to true when a pale white root or shoot is clearly emerging from the seed coat, otherwise false.',
+  'First decide if this image shows seeds on a cloth, paper, tray, or hand.',
+  'If not, set isSeedPhoto to false and points to [].',
+  'If yes, scan carefully across the whole image so every visible seed (even touching ones) is marked once at the center of its seed body (x 0..1 left-to-right, y 0..1 top-to-bottom).',
+  'Inspect both ends of every seed closely for any emerging white, cream, or pale-green root tip or shoot (even small 2mm sprouts against light cloth): set sprouted to true if any sprout or root is emerging, and false only if the seed coat is intact with no emerging sprout.',
   'Return JSON only matching the schema.',
 ].join(' ');
 

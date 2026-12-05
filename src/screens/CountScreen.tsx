@@ -325,7 +325,7 @@ export function CountScreen({
               onChange={handleFileChange}
             />
             <p class="helper-text photo-tip">
-              Spread seeds on a flat cloth in good light so every seed is visible.
+              Best accuracy: space seeds apart on a plain (ideally darker) cloth in bright light.
             </p>
 
             {photoBusy && (

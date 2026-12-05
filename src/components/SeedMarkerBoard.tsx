@@ -1,6 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import { countPoints } from '../lib/image';
 import type { SeedPoint } from '../lib/types';
+import { IconRetry, IconZoom } from './Icons';
 
 type EditMode = 'flip' | 'add-sprouted' | 'add-unsprouted' | 'remove';
 
@@ -18,8 +19,22 @@ export function SeedMarkerBoard({
   onChangePoints,
 }: SeedMarkerBoardProps) {
   const [mode, setMode] = useState<EditMode>('flip');
+  const [zoomed, setZoomed] = useState(false);
+  const [history, setHistory] = useState<SeedPoint[][]>([]);
   const stageRef = useRef<HTMLDivElement>(null);
   const stats = countPoints(points);
+
+  const commitPoints = (next: SeedPoint[]) => {
+    setHistory((prev) => [...prev.slice(-14), points]);
+    onChangePoints(next);
+  };
+
+  const handleUndo = () => {
+    if (history.length === 0) return;
+    const prevPoints = history[history.length - 1];
+    setHistory((prev) => prev.slice(0, -1));
+    onChangePoints(prevPoints);
+  };
 
   const handleStageClick = (e: MouseEvent) => {
     if (mode !== 'add-sprouted' && mode !== 'add-unsprouted') {
@@ -32,7 +47,7 @@ export function SeedMarkerBoard({
 
     const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-    onChangePoints([
+    commitPoints([
       ...points,
       {
         x: Math.round(x * 10000) / 10000,
@@ -45,17 +60,10 @@ export function SeedMarkerBoard({
   const handleMarkerClick = (e: MouseEvent, idx: number) => {
     e.stopPropagation();
     if (mode === 'remove') {
-      onChangePoints(points.filter((_, i) => i !== idx));
+      commitPoints(points.filter((_, i) => i !== idx));
       return;
     }
-    if (mode === 'flip') {
-      onChangePoints(
-        points.map((p, i) => (i === idx ? { ...p, sprouted: !p.sprouted } : p))
-      );
-      return;
-    }
-    // In add modes, tapping an existing marker flips it so accidental overlaps remain useful
-    onChangePoints(
+    commitPoints(
       points.map((p, i) => (i === idx ? { ...p, sprouted: !p.sprouted } : p))
     );
   };
@@ -97,6 +105,27 @@ export function SeedMarkerBoard({
         </button>
       </div>
 
+      <div class="marker-subbar">
+        <button
+          type="button"
+          class={zoomed ? 'btn btn-wheat btn-compact' : 'btn btn-secondary btn-compact'}
+          aria-pressed={zoomed}
+          onClick={() => setZoomed((z) => !z)}
+        >
+          <IconZoom size={16} />
+          <span>{zoomed ? '1x Fit' : '2x Zoom'}</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary btn-compact"
+          disabled={history.length === 0}
+          onClick={handleUndo}
+        >
+          <IconRetry size={16} />
+          <span>Undo ({history.length})</span>
+        </button>
+      </div>
+
       <p class="helper-text marker-hint">
         {mode === 'flip' && 'Tap any seed marker to switch Sprouted / Not sprouted.'}
         {mode === 'add-sprouted' && 'Tap on a missed sprouted seed in the photo to mark it.'}
@@ -115,33 +144,35 @@ export function SeedMarkerBoard({
         </span>
       </div>
 
-      <div
-        ref={stageRef}
-        class="marker-stage"
-        onClick={handleStageClick}
-      >
-        <img
-          src={photoDataUrl}
-          alt="Seed test photo with germination markers"
-          class="marker-photo"
-        />
-        {points.map((pt, idx) => (
-          <button
-            key={idx}
-            type="button"
-            class={pt.sprouted ? 'seed-pin seed-pin-yes' : 'seed-pin seed-pin-no'}
-            style={{
-              left: `${pt.x * 100}%`,
-              top: `${pt.y * 100}%`,
-            }}
-            aria-label={`Seed ${idx + 1}: ${pt.sprouted ? 'Sprouted' : 'Not sprouted'}. Activate to ${
-              mode === 'remove' ? 'remove' : 'flip'
-            }.`}
-            onClick={(e) => handleMarkerClick(e, idx)}
-          >
-            {pt.sprouted ? '✓' : '×'}
-          </button>
-        ))}
+      <div class={zoomed ? 'marker-scroll marker-scroll-zoomed' : 'marker-scroll'}>
+        <div
+          ref={stageRef}
+          class={zoomed ? 'marker-stage marker-stage-zoomed' : 'marker-stage'}
+          onClick={handleStageClick}
+        >
+          <img
+            src={photoDataUrl}
+            alt="Seed test photo with germination markers"
+            class="marker-photo"
+          />
+          {points.map((pt, idx) => (
+            <button
+              key={idx}
+              type="button"
+              class={pt.sprouted ? 'seed-pin seed-pin-yes' : 'seed-pin seed-pin-no'}
+              style={{
+                left: `${pt.x * 100}%`,
+                top: `${pt.y * 100}%`,
+              }}
+              aria-label={`Seed ${idx + 1}: ${pt.sprouted ? 'Sprouted' : 'Not sprouted'}. Activate to ${
+                mode === 'remove' ? 'remove' : 'flip'
+              }.`}
+              onClick={(e) => handleMarkerClick(e, idx)}
+            >
+              {pt.sprouted ? '✓' : '×'}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div class="summary-strip" aria-live="polite">

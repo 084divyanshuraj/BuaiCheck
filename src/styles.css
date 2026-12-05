@@ -999,3 +999,74 @@ textarea {
   font-weight: 800;
   margin-bottom: 12px;
 }
+
+.marker-subbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.marker-scroll {
+  width: 100%;
+}
+
+.marker-scroll-zoomed {
+  overflow: auto;
+  max-height: 360px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+}
+
+.marker-stage-zoomed {
+  width: 185%;
+  border: 0;
+  border-radius: 0;
+}
+
+.speak-btn {
+  margin-top: 10px;
+}
+
+.save-check-btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.saved-lots-card {
+  margin-top: 16px;
+}
+
+.saved-lots-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.saved-lot-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--bg);
+  border: 2px solid var(--border-soft);
+  border-radius: 4px;
+}
+
+.saved-lot-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.saved-lot-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.saved-lot-actions {
+  display: flex;
+  gap: 8px;
+}
