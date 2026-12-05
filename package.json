@@ -17,8 +17,12 @@
     "test": "vitest run"
   },
   "keywords": ["agriculture", "germination", "pwa", "gemini"],
-  "author": "",
-  "license": "ISC",
+  "author": "Divyanshu Raj",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/084divyanshuraj/BuaiCheck.git"
+  },
   "dependencies": {
     "@google/genai": "^3.7.0",
     "dotenv": "^18.0.10",

@@ -61,7 +61,7 @@ function loadSavedState(): AppState {
 const STEP_TABS: { id: Exclude<ScreenId, 'passport'>; label: string }[] = [
   { id: 'field', label: '1. Field' },
   { id: 'test', label: '2. Test' },
-  { id: 'count', label: '3. Count' },
+  { id: 'count', label: '3. AI Count' },
   { id: 'card', label: '4. Card' },
 ];
 
@@ -287,6 +287,11 @@ export function App() {
     setScreen('card');
   };
 
+  const handleOpenAiDemo = () => {
+    setState((prev) => ({ ...prev, countMethod: 'photo' }));
+    setScreen('count');
+  };
+
   const handleReset = () => {
     setState(createInitialState());
   };
@@ -403,6 +408,7 @@ export function App() {
               setState((prev) => ({ ...prev, soil, isSample: false }))
             }
             onLoadSample={handleLoadSample}
+            onOpenAiDemo={handleOpenAiDemo}
             onLoadSavedCheck={handleLoadSavedCheck}
             onDeleteSavedCheck={handleDeleteSavedCheck}
             onReset={handleReset}

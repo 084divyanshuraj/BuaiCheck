@@ -2,6 +2,7 @@ import type { Crop, PreviousCrop, RainLevel, SoilState } from '../lib/assess';
 import { pickBestLotCheck, type SavedLotCheck } from '../lib/history';
 import { TapCardGroup, type TapOption } from '../components/TapCardGroup';
 import {
+  IconCamera,
   IconDroplet,
   IconRain,
   IconRetry,
@@ -22,6 +23,7 @@ interface FieldDetailsScreenProps {
   onSelectRain: (rain: RainLevel) => void;
   onSelectSoil: (soil: SoilState) => void;
   onLoadSample: () => void;
+  onOpenAiDemo: () => void;
   onLoadSavedCheck: (item: SavedLotCheck) => void;
   onDeleteSavedCheck: (id: string) => void;
   onReset: () => void;
@@ -66,6 +68,7 @@ export function FieldDetailsScreen({
   onSelectRain,
   onSelectSoil,
   onLoadSample,
+  onOpenAiDemo,
   onLoadSavedCheck,
   onDeleteSavedCheck,
   onReset,
@@ -96,6 +99,18 @@ export function FieldDetailsScreen({
             Load sample
           </button>
         </div>
+      </div>
+
+      <div class="quick-demo-strip">
+        <span>Have a seed test photo?</span>
+        <button
+          type="button"
+          class="btn btn-secondary btn-compact"
+          onClick={onOpenAiDemo}
+        >
+          <IconCamera size={16} />
+          <span>AI Photo Counter</span>
+        </button>
       </div>
 
       {isSample && (

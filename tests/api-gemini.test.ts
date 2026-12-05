@@ -71,7 +71,7 @@ describe('API endpoints with mocked @google/genai', () => {
         model: string;
         aiConfigured: boolean;
       };
-      expect(json).toEqual({
+      expect(json).toMatchObject({
         ok: true,
         service: 'buaicheck',
         model: 'gemini-3.5-flash-lite',

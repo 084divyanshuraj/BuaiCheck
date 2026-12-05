@@ -37,6 +37,12 @@ export function createApp(options: AppOptions = {}) {
       service: 'buaicheck',
       model,
       aiConfigured: Boolean(process.env.GEMINI_API_KEY),
+      features: [
+        'offline-pwa',
+        'gemini-vision-seed-count',
+        'sowing-card',
+        'offline-qr-passport',
+      ],
     });
   });
 
