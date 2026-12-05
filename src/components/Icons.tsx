@@ -26,6 +26,63 @@ function Svg({
   );
 }
 
+export function IconBrandEmblem() {
+  return (
+    <svg
+      width="36"
+      height="36"
+      viewBox="0 0 36 36"
+      fill="none"
+      aria-hidden="true"
+      class="brand-emblem"
+    >
+      <rect width="36" height="36" rx="4" fill="#1F5C3A" stroke="#17261C" stroke-width="2" />
+      <path d="M18 28V14" stroke="#F7F1E3" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M18 19c0-5 4-9 10-10-1 5-5 9-10 10z" fill="#E8B53A" />
+      <path d="M18 22c0-4.5-3.5-7.5-8.5-8.5 1 4.5 4 7.5 8.5 8.5z" fill="#F7F1E3" />
+    </svg>
+  );
+}
+
+export function ClothTestDiagram() {
+  const seeds = [
+    true, true, false, true, true,
+    true, true, true, false, true,
+    false, true, true, true, true,
+  ];
+  return (
+    <svg
+      viewBox="0 0 280 120"
+      class="cloth-diagram"
+      role="img"
+      aria-label="Illustration of wet cotton cloth germination test showing sprouted seeds with white roots and unsprouted seeds"
+    >
+      <rect x="4" y="4" width="272" height="112" rx="4" fill="#F7F1E3" stroke="#17261C" stroke-width="2" />
+      <rect x="18" y="14" width="244" height="92" rx="3" fill="#FFFDF8" stroke="#7A4B27" stroke-width="2" stroke-dasharray="5 3" />
+      {seeds.map((sprouted, i) => {
+        const col = i % 5;
+        const row = Math.floor(i / 5);
+        const cx = 46 + col * 47;
+        const cy = 32 + row * 28;
+        return (
+          <g key={i}>
+            <ellipse cx={cx} cy={cy} rx="8" ry="5" fill="#7A4B27" stroke="#17261C" stroke-width="1.5" />
+            {sprouted && (
+              <path
+                d={`M ${cx + 6} ${cy} Q ${cx + 14} ${cy - 4} ${cx + 19} ${cy + 4}`}
+                fill="none"
+                stroke="#1F5C3A"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 export function IconCheck(props: IconProps) {
   return (
     <Svg {...props}>
@@ -70,6 +127,28 @@ export function IconRain(props: IconProps) {
       <line x1="8" y1="17" x2="7" y2="21" />
       <line x1="13" y1="17" x2="12" y2="21" />
       <line x1="18" y1="17" x2="17" y2="21" />
+    </Svg>
+  );
+}
+
+export function IconDroplet(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+    </Svg>
+  );
+}
+
+export function IconSun(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <line x1="12" y1="2" x2="12" y2="4" />
+      <line x1="12" y1="20" x2="12" y2="22" />
+      <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+      <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+      <line x1="2" y1="12" x2="4" y2="12" />
+      <line x1="20" y1="12" x2="22" y2="12" />
     </Svg>
   );
 }

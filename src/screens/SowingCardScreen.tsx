@@ -159,7 +159,7 @@ export function SowingCardScreen({
               <span class="kg-label">Planned kg</span>
               <strong class="kg-value">{result.plannedKg} kg</strong>
             </div>
-            <div class="kg-box">
+            <div class="kg-box kg-box-highlight">
               <span class="kg-label">Adjusted kg</span>
               <strong class="kg-value">{result.adjustedKg} kg</strong>
             </div>
@@ -173,20 +173,27 @@ export function SowingCardScreen({
 
       <div class="card">
         <h3 class="card-title">Every reason</h3>
-        <ul class="plain-list">
+        <ul class="reason-list">
           {result.reasons.map((r, i) => (
-            <li key={i}>{r}</li>
+            <li key={i} class="reason-item">
+              {r}
+            </li>
           ))}
         </ul>
       </div>
 
       <div class="card">
         <h3 class="card-title">What to do now</h3>
-        <ul class="plain-list">
+        <ol class="action-checklist">
           {result.actions.map((a, i) => (
-            <li key={i}>{a}</li>
+            <li key={i} class="action-check-item">
+              <span class="action-check-box" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>{a}</span>
+            </li>
           ))}
-        </ul>
+        </ol>
       </div>
 
       <div class="card">

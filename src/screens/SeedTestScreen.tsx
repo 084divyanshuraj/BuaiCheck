@@ -1,6 +1,6 @@
 import type { Crop } from '../lib/assess';
 import { CROP_LABELS } from '../lib/assess';
-import { IconBack, IconCheck } from '../components/Icons';
+import { ClothTestDiagram, IconBack, IconCheck } from '../components/Icons';
 
 interface SeedTestScreenProps {
   crop: Crop;
@@ -31,6 +31,29 @@ export function SeedTestScreen({
 }: SeedTestScreenProps) {
   const waitDays = crop === 'Wheat' ? '5 to 7' : '4 to 5';
 
+  const steps = [
+    {
+      num: '01',
+      title: 'Pick 100 seeds',
+      body: 'Take 100 seeds at random from the bag you plan to sow.',
+    },
+    {
+      num: '02',
+      title: 'Spread on wet cloth',
+      body: 'Lay seeds spaced apart on clean damp cotton cloth (10 rows of 10).',
+    },
+    {
+      num: '03',
+      title: `Keep moist ${waitDays} days`,
+      body: 'Roll loosely and keep damp in shade. Do not leave standing water.',
+    },
+    {
+      num: '04',
+      title: 'Count strong sprouts',
+      body: 'Open on the count date and count every seed with a clear root or shoot.',
+    },
+  ];
+
   return (
     <section aria-labelledby="test-heading">
       <h2 id="test-heading" class="section-title">
@@ -41,22 +64,25 @@ export function SeedTestScreen({
         whole field.
       </p>
 
-      <ol class="guide-steps">
-        <li>
-          <strong>Take 100 seeds</strong> at random from the bag you plan to sow.
-        </li>
-        <li>
-          <strong>Spread on a wet cotton cloth</strong> or thick paper. Keep 10 rows
-          of 10 seeds so counting is easy.
-        </li>
-        <li>
-          <strong>Roll loosely and keep moist</strong> in the shade for {waitDays}{' '}
-          days. Do not leave standing water.
-        </li>
-        <li>
-          <strong>Open on the count date</strong> and count every seed with a clear
-          root or shoot.
-        </li>
+      <div class="card diagram-card">
+        <ClothTestDiagram />
+        <p class="diagram-caption">
+          Green root = sprouted · Plain seed = not sprouted
+        </p>
+      </div>
+
+      <ol class="step-cards">
+        {steps.map((s) => (
+          <li key={s.num} class="step-card">
+            <span class="step-num" aria-hidden="true">
+              {s.num}
+            </span>
+            <div>
+              <strong class="step-card-title">{s.title}</strong>
+              <p class="step-card-body">{s.body}</p>
+            </div>
+          </li>
+        ))}
       </ol>
 
       <div class="card">

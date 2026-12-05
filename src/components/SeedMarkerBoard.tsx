@@ -104,6 +104,17 @@ export function SeedMarkerBoard({
         {mode === 'remove' && 'Tap a marker to remove it.'}
       </p>
 
+      <div class="marker-legend" aria-hidden="true">
+        <span class="legend-item">
+          <span class="legend-dot legend-dot-yes">✓</span>
+          <span>Sprouted ({stats.sprouted})</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot legend-dot-no">×</span>
+          <span>Not sprouted ({stats.notSprouted})</span>
+        </span>
+      </div>
+
       <div
         ref={stageRef}
         class="marker-stage"

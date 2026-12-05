@@ -1,6 +1,13 @@
 import type { Crop, PreviousCrop, RainLevel, SoilState } from '../lib/assess';
-import { TapCardGroup } from '../components/TapCardGroup';
-import { IconSeed } from '../components/Icons';
+import { TapCardGroup, type TapOption } from '../components/TapCardGroup';
+import {
+  IconDroplet,
+  IconRain,
+  IconRetry,
+  IconSeed,
+  IconSoil,
+  IconSun,
+} from '../components/Icons';
 
 interface FieldDetailsScreenProps {
   crop: Crop;
@@ -13,16 +20,17 @@ interface FieldDetailsScreenProps {
   onSelectRain: (rain: RainLevel) => void;
   onSelectSoil: (soil: SoilState) => void;
   onLoadSample: () => void;
+  onReset: () => void;
   onNext: () => void;
 }
 
-const CROP_OPTIONS: { value: Crop; label: string; hint: string }[] = [
-  { value: 'Rice', label: 'Rice', hint: 'Std 80%' },
-  { value: 'Wheat', label: 'Wheat', hint: 'Std 85%' },
-  { value: 'Maize', label: 'Maize', hint: 'Hybrid 90%' },
+const CROP_OPTIONS: TapOption<Crop>[] = [
+  { value: 'Rice', label: 'Rice', hint: 'Std 80%', icon: <IconSeed size={18} /> },
+  { value: 'Wheat', label: 'Wheat', hint: 'Std 85%', icon: <IconSeed size={18} /> },
+  { value: 'Maize', label: 'Maize', hint: 'Hybrid 90%', icon: <IconSeed size={18} /> },
 ];
 
-const PREV_CROP_OPTIONS: { value: PreviousCrop; label: string }[] = [
+const PREV_CROP_OPTIONS: TapOption<PreviousCrop>[] = [
   { value: 'Rice', label: 'Rice' },
   { value: 'Wheat', label: 'Wheat' },
   { value: 'Maize', label: 'Maize' },
@@ -30,16 +38,16 @@ const PREV_CROP_OPTIONS: { value: PreviousCrop; label: string }[] = [
   { value: 'Fallow / None', label: 'Fallow / None' },
 ];
 
-const RAIN_OPTIONS: { value: RainLevel; label: string }[] = [
-  { value: 'Less', label: 'Less' },
-  { value: 'Normal', label: 'Normal' },
-  { value: 'Too much', label: 'Too much' },
+const RAIN_OPTIONS: TapOption<RainLevel>[] = [
+  { value: 'Less', label: 'Less', icon: <IconSun size={18} /> },
+  { value: 'Normal', label: 'Normal', icon: <IconDroplet size={18} /> },
+  { value: 'Too much', label: 'Too much', icon: <IconRain size={18} /> },
 ];
 
-const SOIL_OPTIONS: { value: SoilState; label: string; hint: string }[] = [
-  { value: 'Dry', label: 'Dry', hint: 'Hard / dusty' },
-  { value: 'Moist', label: 'Moist', hint: 'Ready' },
-  { value: 'Waterlogged', label: 'Waterlogged', hint: 'Standing water' },
+const SOIL_OPTIONS: TapOption<SoilState>[] = [
+  { value: 'Dry', label: 'Dry', hint: 'Hard / dusty', icon: <IconSun size={18} /> },
+  { value: 'Moist', label: 'Moist', hint: 'Ready', icon: <IconSoil size={18} /> },
+  { value: 'Waterlogged', label: 'Waterlogged', hint: 'Standing water', icon: <IconDroplet size={18} /> },
 ];
 
 export function FieldDetailsScreen({
@@ -53,6 +61,7 @@ export function FieldDetailsScreen({
   onSelectRain,
   onSelectSoil,
   onLoadSample,
+  onReset,
   onNext,
 }: FieldDetailsScreenProps) {
   return (
@@ -61,13 +70,25 @@ export function FieldDetailsScreen({
         <h2 id="field-heading" class="section-title">
           1. Field details
         </h2>
-        <button
-          type="button"
-          class="btn btn-secondary btn-compact"
-          onClick={onLoadSample}
-        >
-          Load sample
-        </button>
+        <div class="header-actions">
+          {isSample && (
+            <button
+              type="button"
+              class="btn btn-secondary btn-compact"
+              onClick={onReset}
+            >
+              <IconRetry size={16} />
+              <span>Reset</span>
+            </button>
+          )}
+          <button
+            type="button"
+            class="btn btn-wheat btn-compact"
+            onClick={onLoadSample}
+          >
+            Load sample
+          </button>
+        </div>
       </div>
 
       {isSample && (

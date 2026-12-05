@@ -69,9 +69,25 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--border);
-  margin-bottom: 10px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-emblem {
+  flex-shrink: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .brand-title {
@@ -134,6 +150,7 @@ textarea {
   border-color: var(--border);
   background: var(--wheat);
   color: var(--text);
+  box-shadow: 2px 2px 0 var(--border);
 }
 
 .section-header {
@@ -191,7 +208,7 @@ textarea {
   align-items: center;
   justify-content: center;
   text-align: center;
-  min-height: 54px;
+  min-height: 60px;
   padding: 8px 4px;
   border: 2px solid var(--border-soft);
   border-radius: 4px;
@@ -209,6 +226,12 @@ textarea {
   border-color: var(--border);
   background: var(--green);
   color: var(--green-text);
+  box-shadow: 2px 2px 0 var(--border);
+}
+
+.tap-card-icon {
+  display: inline-flex;
+  margin-bottom: 3px;
 }
 
 .tap-card-title {
@@ -229,6 +252,7 @@ textarea {
   border-radius: 4px;
   padding: 14px;
   margin-bottom: 12px;
+  box-shadow: 3px 3px 0 var(--border);
 }
 
 .card-title {
@@ -798,4 +822,180 @@ textarea {
 
 .meter-tick-min {
   background: var(--danger);
+}
+
+.diagram-card {
+  text-align: center;
+  padding: 10px 12px;
+}
+
+.cloth-diagram {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.diagram-caption {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.step-cards {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 4px;
+}
+
+.step-num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--wheat);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.step-card-title {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+}
+
+.step-card-body {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.marker-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  font-size: 13px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+
+.legend-dot-yes {
+  background: var(--green);
+}
+
+.legend-dot-no {
+  background: var(--danger);
+}
+
+.status-banner {
+  box-shadow: 3px 3px 0 var(--border);
+}
+
+.btn-primary {
+  box-shadow: 3px 3px 0 var(--border);
+}
+
+.kg-box {
+  font-variant-numeric: tabular-nums;
+}
+
+.kg-box-highlight {
+  background: var(--wheat);
+  border-color: var(--border);
+}
+
+.reason-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.reason-item {
+  margin-bottom: 6px;
+}
+
+.reason-item:last-child {
+  margin-bottom: 0;
+}
+
+.action-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.action-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.action-check-box {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--green);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.82rem;
+  margin-top: 2px;
+}
+
+.passport-inner {
+  border: 2px dashed var(--soil);
+  border-radius: 4px;
+  padding: 12px;
+}
+
+.passport-status-stamp {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin-bottom: 12px;
 }

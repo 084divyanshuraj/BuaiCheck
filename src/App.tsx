@@ -20,7 +20,7 @@ import {
   type ScreenId,
   type SeedPoint,
 } from './lib/types';
-import { IconOffline, IconWifi } from './components/Icons';
+import { IconBrandEmblem, IconOffline, IconWifi } from './components/Icons';
 import { FieldDetailsScreen } from './screens/FieldDetailsScreen';
 import { SeedTestScreen } from './screens/SeedTestScreen';
 import { CountScreen } from './screens/CountScreen';
@@ -264,12 +264,19 @@ export function App() {
     setScreen('card');
   };
 
+  const handleReset = () => {
+    setState(createInitialState());
+  };
+
   return (
     <div class="app-shell">
       <header class="topbar">
-        <div>
-          <h1 class="brand-title">BuaiCheck</h1>
-          <p class="brand-sub">Seed &amp; field readiness check</p>
+        <div class="brand-lockup">
+          <IconBrandEmblem />
+          <div>
+            <h1 class="brand-title">BuaiCheck</h1>
+            <p class="brand-sub">Pre-sowing seed &amp; field guide</p>
+          </div>
         </div>
         <div
           class={online ? 'net-badge net-online' : 'net-badge net-offline'}
@@ -325,6 +332,7 @@ export function App() {
               setState((prev) => ({ ...prev, soil, isSample: false }))
             }
             onLoadSample={handleLoadSample}
+            onReset={handleReset}
             onNext={() => setScreen('test')}
           />
         )}

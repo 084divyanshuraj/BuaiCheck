@@ -68,10 +68,14 @@ export function PassportScreen({
       )}
 
       <div class="card passport-card">
-        <div class="passport-qr-header">
-          <IconQr />
-          <span>Offline QR Passport</span>
-        </div>
+        <div class="passport-inner">
+          <div class="passport-qr-header">
+            <IconQr />
+            <span>Offline Seed Lot Passport</span>
+          </div>
+          <div class={`passport-status-stamp status-${result.tone}`}>
+            {payload.status}
+          </div>
 
         <div class="qr-frame">
           <svg
@@ -133,19 +137,20 @@ export function PassportScreen({
           <strong>{PASSPORT_DISCLAIMER}</strong>
         </div>
 
-        <button
-          type="button"
-          class="btn btn-secondary copy-passport-btn"
-          onClick={handleCopyPassport}
-        >
-          <IconShare />
-          <span>Copy Passport details</span>
-        </button>
-        {copyNote && (
-          <p class="helper-text share-feedback" aria-live="polite">
-            {copyNote}
-          </p>
-        )}
+          <button
+            type="button"
+            class="btn btn-secondary copy-passport-btn"
+            onClick={handleCopyPassport}
+          >
+            <IconShare />
+            <span>Copy Passport details</span>
+          </button>
+          {copyNote && (
+            <p class="helper-text share-feedback" aria-live="polite">
+              {copyNote}
+            </p>
+          )}
+        </div>
       </div>
 
       <div class="card">

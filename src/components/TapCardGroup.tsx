@@ -1,7 +1,10 @@
+import type { JSX } from 'preact';
+
 export interface TapOption<T extends string> {
   value: T;
   label: string;
   hint?: string;
+  icon?: JSX.Element;
 }
 
 interface TapCardGroupProps<T extends string> {
@@ -40,6 +43,7 @@ export function TapCardGroup<T extends string>({
                 onChange={() => onChange(opt.value)}
                 class="sr-only"
               />
+              {opt.icon && <span class="tap-card-icon">{opt.icon}</span>}
               <span class="tap-card-title">{opt.label}</span>
               {opt.hint && <span class="tap-card-hint">{opt.hint}</span>}
             </label>
